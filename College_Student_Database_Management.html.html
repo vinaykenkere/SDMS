@@ -1,0 +1,2774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Student Database Management System</title>
+    <!-- Bootstrap 5 CSS (CDN) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6 CSS (CDN) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --navy-dark: #0f2b5c;
+            --navy-primary: #1a3f7a;
+            --navy-light: #2b59a3;
+            --bg-light: #f4f6f9;
+            --sidebar-width: 260px;
+            --card-shadow: 0 4px 14px rgba(15, 43, 92, 0.06);
+            --transition: all 0.25s ease;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-light);
+            color: #212529;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Navigation */
+        #sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: linear-gradient(180deg, var(--navy-dark) 0%, #0a1d3f 100%);
+            color: #fff;
+            z-index: 1040;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .sidebar-brand {
+            padding: 1.25rem 1.25rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .sidebar-brand i {
+            font-size: 1.65rem;
+            color: #ffd166;
+        }
+
+        .sidebar-nav {
+            padding: 1rem 0.75rem;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .nav-link-custom {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.75rem 1rem;
+            color: rgba(255, 255, 255, 0.78);
+            text-decoration: none;
+            border-radius: 10px;
+            margin-bottom: 0.35rem;
+            font-weight: 500;
+            font-size: 0.92rem;
+            transition: var(--transition);
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+        }
+
+        .nav-link-custom:hover {
+            color: #fff;
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateX(3px);
+        }
+
+        .nav-link-custom.active {
+            color: #fff;
+            background: linear-gradient(90deg, var(--navy-light), var(--navy-primary));
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .nav-link-custom i {
+            width: 20px;
+            text-align: center;
+            font-size: 1.05rem;
+        }
+
+        .sidebar-footer {
+            padding: 1rem 1.25rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Main Content Area */
+        #main-wrapper {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+        }
+
+        /* Top Header Bar */
+        .top-header {
+            background: #ffffff;
+            padding: 0.85rem 1.5rem;
+            border-bottom: 1px solid #e3e8ef;
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+        }
+
+        .content-area {
+            padding: 1.5rem;
+            flex: 1;
+        }
+
+        /* Mobile Sidebar */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            z-index: 1035;
+        }
+
+        @media (max-width: 991.98px) {
+            #sidebar {
+                transform: translateX(-100%);
+            }
+            #sidebar.show {
+                transform: translateX(0);
+            }
+            .sidebar-overlay.show {
+                display: block;
+            }
+            #main-wrapper {
+                margin-left: 0;
+            }
+        }
+
+        /* Cards & UI Components */
+        .custom-card {
+            background: #ffffff;
+            border: 1px solid #e5e9f2;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 1.25rem;
+        }
+
+        .custom-card-header {
+            padding: 0.9rem 1.25rem;
+            border-bottom: 1px solid #eef1f6;
+            font-weight: 600;
+            color: var(--navy-dark);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        /* KPI Cards */
+        .kpi-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 1.15rem 1.25rem;
+            border: 1px solid #e5e9f2;
+            border-left: 4px solid var(--navy-primary);
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 100%;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(15, 43, 92, 0.1);
+        }
+
+        .kpi-label {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #6c757d;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .kpi-value {
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: var(--navy-dark);
+            line-height: 1.2;
+        }
+
+        .kpi-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        /* Chart Containers */
+        .chart-container {
+            position: relative;
+            height: 290px;
+            width: 100%;
+        }
+
+        .chart-container.tall {
+            height: 320px;
+        }
+
+        .no-data-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(255, 255, 255, 0.92);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: #6c757d;
+            font-size: 0.9rem;
+            z-index: 10;
+            border-radius: 8px;
+        }
+
+        /* Insights Strip */
+        .insight-item {
+            background: #f8faff;
+            border: 1px solid #dce6f7;
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            height: 100%;
+        }
+
+        .insight-title {
+            font-size: 0.73rem;
+            text-transform: uppercase;
+            color: #5c6f91;
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+
+        .insight-value {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--navy-dark);
+        }
+
+        /* Data Table */
+        .table-responsive-sticky {
+            max-height: 540px;
+            overflow: auto;
+            border-radius: 0 0 12px 12px;
+        }
+
+        .table-custom thead th {
+            position: sticky;
+            top: 0;
+            background-color: var(--navy-dark);
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.82rem;
+            white-space: nowrap;
+            z-index: 5;
+            padding: 0.75rem 0.65rem;
+            border-bottom: 2px solid var(--navy-light);
+            vertical-align: middle;
+        }
+
+        .table-custom thead th.sortable {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .table-custom thead th.sortable:hover {
+            background-color: var(--navy-primary);
+        }
+
+        .table-custom tbody td {
+            font-size: 0.84rem;
+            vertical-align: middle;
+            white-space: nowrap;
+            padding: 0.6rem 0.65rem;
+        }
+
+        .table-custom tbody tr:nth-of-type(even) {
+            background-color: #f9fbfe;
+        }
+
+        .table-custom tbody tr:hover {
+            background-color: #eef4fc;
+        }
+
+        /* Upload Dropzone */
+        .dropzone {
+            border: 2px dashed #9cb3d9;
+            border-radius: 12px;
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            background: #f8faff;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .dropzone:hover, .dropzone.dragover {
+            border-color: var(--navy-primary);
+            background: #edf3fc;
+        }
+
+        /* Buttons */
+        .btn-navy {
+            background-color: var(--navy-primary);
+            color: #fff;
+            border: none;
+        }
+
+        .btn-navy:hover, .btn-navy:focus {
+            background-color: var(--navy-dark);
+            color: #fff;
+        }
+
+        .btn-outline-navy {
+            color: var(--navy-primary);
+            border: 1px solid var(--navy-primary);
+            background: transparent;
+        }
+
+        .btn-outline-navy:hover {
+            background: var(--navy-primary);
+            color: #fff;
+        }
+
+        /* View Sections */
+        .view-section {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Filter Badge */
+        .filter-badge {
+            background: #e7eef9;
+            color: var(--navy-dark);
+            border: 1px solid #c5d6f0;
+            font-size: 0.78rem;
+            padding: 0.3rem 0.65rem;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .filter-badge .remove-filter {
+            cursor: pointer;
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        /* Print Styles */
+        @media print {
+            #sidebar, .top-header, .no-print, .pagination-bar, .btn, .filter-bar {
+                display: none !important;
+            }
+            #main-wrapper {
+                margin-left: 0 !important;
+            }
+            .content-area {
+                padding: 0 !important;
+            }
+            .custom-card {
+                box-shadow: none !important;
+                border: 1px solid #ccc !important;
+            }
+            .table-responsive-sticky {
+                max-height: none !important;
+                overflow: visible !important;
+            }
+            .table-custom thead th {
+                background-color: #1a3f7a !important;
+                color: #000 !important;
+                -webkit-print-color-adjust: exact;
+            }
+            body {
+                background: #fff !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Mobile Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Left Navigation Sidebar -->
+    <nav id="sidebar">
+        <div class="sidebar-brand">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <div>
+                <div class="fw-bold fs-6 lh-sm">EduVault MIS</div>
+                <small class="text-white-50" style="font-size: 0.72rem;">Student Database System</small>
+            </div>
+        </div>
+
+        <div class="sidebar-nav">
+            <button class="nav-link-custom active" data-view="dashboard">
+                <i class="fa-solid fa-chart-pie"></i> Dashboard
+            </button>
+            <button class="nav-link-custom" data-view="database">
+                <i class="fa-solid fa-database"></i> Student Database
+            </button>
+            <button class="nav-link-custom" data-view="add-student">
+                <i class="fa-solid fa-user-plus"></i> Add New Student
+            </button>
+            <button class="nav-link-custom" data-view="import">
+                <i class="fa-solid fa-file-import"></i> Import Excel
+            </button>
+            <button class="nav-link-custom" data-view="export">
+                <i class="fa-solid fa-file-export"></i> Export Data & Reports
+            </button>
+            <button class="nav-link-custom" data-view="settings">
+                <i class="fa-solid fa-gear"></i> Settings & Backup
+            </button>
+        </div>
+
+        <div class="sidebar-footer">
+            <div><i class="fa-solid fa-shield-halved me-1"></i> Offline Ready • LocalStorage</div>
+            <div class="mt-1">College Admin / IQAC Portal</div>
+        </div>
+    </nav>
+
+    <!-- Main Wrapper -->
+    <div id="main-wrapper">
+        <!-- Top Header Bar -->
+        <header class="top-header">
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-outline-navy btn-sm d-lg-none" id="mobileMenuBtn" aria-label="Toggle Menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div>
+                    <h5 class="mb-0 fw-bold text-dark" id="pageTitle">Interactive Analytics Dashboard</h5>
+                    <small class="text-muted" id="lastUpdatedDisplay">
+                        <i class="fa-regular fa-clock me-1"></i> Last Updated: --
+                    </small>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-2 d-none sm-inline-block" id="headerTotalBadge">
+                    0 Records
+                </span>
+                <button class="btn btn-outline-navy btn-sm" id="refreshDashboardBtn" title="Refresh Dashboard">
+                    <i class="fa-solid fa-arrows-rotate me-1"></i> Refresh
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="content-area">
+
+            <!-- ================= VIEW 1: DASHBOARD ================= -->
+            <section id="view-dashboard" class="view-section active">
+
+                <!-- Interactive Slicers Panel -->
+                <div class="custom-card no-print">
+                    <div class="custom-card-header">
+                        <span><i class="fa-solid fa-filter me-2 text-primary"></i>Interactive Slicers / Filters</span>
+                        <button class="btn btn-sm btn-outline-danger" id="resetFiltersBtn">
+                            <i class="fa-solid fa-rotate-left me-1"></i> Reset Filters
+                        </button>
+                    </div>
+                    <div class="card-body p-3">
+                        <div class="row g-2">
+                            <div class="col-6 col-md-4 col-xl-auto flex-xl-fill">
+                                <label class="form-label small fw-semibold text-muted mb-1">Gender</label>
+                                <select class="form-select form-select-sm slicer-select" id="slicerGender" data-field="Gender">
+                                    <option value="All">All</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-4 col-xl-auto flex-xl-fill">
+                                <label class="form-label small fw-semibold text-muted mb-1">District</label>
+                                <select class="form-select form-select-sm slicer-select" id="slicerDistrict" data-field="District">
+                                    <option value="All">All</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-4 col-xl-auto flex-xl-fill">
+                                <label class="form-label small fw-semibold text-muted mb-1">Religion</label>
+                                <select class="form-select form-select-sm slicer-select" id="slicerReligion" data-field="Religion">
+                                    <option value="All">All</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-4 col-xl-auto flex-xl-fill">
+                                <label class="form-label small fw-semibold text-muted mb-1">Category</label>
+                                <select class="form-select form-select-sm slicer-select" id="slicerCategory" data-field="Category">
+                                    <option value="All">All</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-4 col-xl-auto flex-xl-fill">
+                                <label class="form-label small fw-semibold text-muted mb-1">Year</label>
+                                <select class="form-select form-select-sm slicer-select" id="slicerYear" data-field="Year">
+                                    <option value="All">All</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-4 col-xl-auto flex-xl-fill">
+                                <label class="form-label small fw-semibold text-muted mb-1">Program Name</label>
+                                <select class="form-select form-select-sm slicer-select" id="slicerProgram" data-field="Program Name">
+                                    <option value="All">All</option>
+                                </select>
+                            </div>
+                            <div class="col-6 col-md-4 col-xl-auto flex-xl-fill">
+                                <label class="form-label small fw-semibold text-muted mb-1">Discipline</label>
+                                <select class="form-select form-select-sm slicer-select" id="slicerDiscipline" data-field="Discipline">
+                                    <option value="All">All</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mt-2 d-flex flex-wrap align-items-center gap-2" id="activeFiltersContainer">
+                            <span class="small text-muted">Active Filters: <em>None (Showing all records)</em></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 8 Dynamic KPI Cards -->
+                <div class="row g-3 mb-3">
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <div class="kpi-card" style="border-left-color: #0f2b5c;">
+                            <div>
+                                <div class="kpi-label">Total Students</div>
+                                <div class="kpi-value" id="kpiTotal">0</div>
+                            </div>
+                            <div class="kpi-icon bg-primary-subtle text-primary"><i class="fa-solid fa-users"></i></div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <div class="kpi-card" style="border-left-color: #0d6efd;">
+                            <div>
+                                <div class="kpi-label">Male Students</div>
+                                <div class="kpi-value" id="kpiMale">0</div>
+                            </div>
+                            <div class="kpi-icon bg-info-subtle text-info"><i class="fa-solid fa-mars"></i></div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <div class="kpi-card" style="border-left-color: #d63384;">
+                            <div>
+                                <div class="kpi-label">Female Students</div>
+                                <div class="kpi-value" id="kpiFemale">0</div>
+                            </div>
+                            <div class="kpi-icon bg-danger-subtle text-danger"><i class="fa-solid fa-venus"></i></div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <div class="kpi-card" style="border-left-color: #198754;">
+                            <div>
+                                <div class="kpi-label">Districts Represented</div>
+                                <div class="kpi-value" id="kpiDistricts">0</div>
+                            </div>
+                            <div class="kpi-icon bg-success-subtle text-success"><i class="fa-solid fa-map-location-dot"></i></div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <div class="kpi-card" style="border-left-color: #6f42c1;">
+                            <div>
+                                <div class="kpi-label">Programmes</div>
+                                <div class="kpi-value" id="kpiProgrammes">0</div>
+                            </div>
+                            <div class="kpi-icon" style="background:#f0e8ff;color:#6f42c1;"><i class="fa-solid fa-book-open"></i></div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <div class="kpi-card" style="border-left-color: #fd7e14;">
+                            <div>
+                                <div class="kpi-label">Disciplines</div>
+                                <div class="kpi-value" id="kpiDisciplines">0</div>
+                            </div>
+                            <div class="kpi-icon bg-warning-subtle text-warning"><i class="fa-solid fa-layer-group"></i></div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <div class="kpi-card" style="border-left-color: #20c997;">
+                            <div>
+                                <div class="kpi-label" id="kpiCurrentYearLabel">Current Year Students</div>
+                                <div class="kpi-value" id="kpiCurrentYear">0</div>
+                            </div>
+                            <div class="kpi-icon" style="background:#e6faf4;color:#198754;"><i class="fa-solid fa-calendar-check"></i></div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <div class="kpi-card" style="border-left-color: #6c757d;">
+                            <div>
+                                <div class="kpi-label">Categories Represented</div>
+                                <div class="kpi-value" id="kpiCategories">0</div>
+                            </div>
+                            <div class="kpi-icon bg-secondary-subtle text-secondary"><i class="fa-solid fa-tags"></i></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dynamic Analytical Summary Insights -->
+                <div class="custom-card mb-3">
+                    <div class="custom-card-header">
+                        <span><i class="fa-solid fa-lightbulb text-warning me-2"></i>Automated Dashboard Summary & Insights</span>
+                        <span class="small text-muted fw-normal">Dynamically calculated from filtered records</span>
+                    </div>
+                    <div class="card-body p-3">
+                        <div class="row g-2">
+                            <div class="col-6 col-md-4 col-xl flex-xl-fill">
+                                <div class="insight-item">
+                                    <div class="insight-title"><i class="fa-solid fa-location-dot me-1"></i> Top District</div>
+                                    <div class="insight-value" id="insightTopDistrict">-</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-4 col-xl flex-xl-fill">
+                                <div class="insight-item">
+                                    <div class="insight-title"><i class="fa-solid fa-award me-1"></i> Top Programme</div>
+                                    <div class="insight-value" id="insightTopProgram">-</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-4 col-xl flex-xl-fill">
+                                <div class="insight-item">
+                                    <div class="insight-title"><i class="fa-solid fa-scale-balanced me-1"></i> Male : Female Ratio</div>
+                                    <div class="insight-value" id="insightGenderRatio">-</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-4 col-xl flex-xl-fill">
+                                <div class="insight-item">
+                                    <div class="insight-title"><i class="fa-solid fa-tag me-1"></i> Top Category</div>
+                                    <div class="insight-value" id="insightTopCategory">-</div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-4 col-xl flex-xl-fill">
+                                <div class="insight-item">
+                                    <div class="insight-title"><i class="fa-solid fa-hands-praying me-1"></i> Top Religion</div>
+                                    <div class="insight-value" id="insightTopReligion">-</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="small text-muted mb-2 no-print">
+                    <i class="fa-solid fa-circle-info me-1"></i> <em>Tip: Click on any bar or chart segment to filter the dashboard interactively.</em>
+                </div>
+
+                <!-- 10 Interactive Chart.js Charts -->
+                <div class="row g-3">
+                    <!-- 1. Gender Distribution -->
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <div class="custom-card h-100 mb-0">
+                            <div class="custom-card-header"><span>1. Gender Distribution</span></div>
+                            <div class="card-body p-3">
+                                <div class="chart-container"><canvas id="chartGender"></canvas><div class="no-data-overlay"><i class="fa-solid fa-chart-simple fs-3 mb-2"></i>No matching data</div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 3. Students by Religion -->
+                    <div class="col-12 col-md-6 col-xl-4">
+                        <div class="custom-card h-100 mb-0">
+                            <div class="custom-card-header"><span>3. Students by Religion</span></div>
+                            <div class="card-body p-3">
+                                <div class="chart-container"><canvas id="chartReligion"></canvas><div class="no-data-overlay"><i class="fa-solid fa-chart-simple fs-3 mb-2"></i>No matching data</div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 7. Discipline-wise Distribution -->
+                    <div class="col-12 col-md-12 col-xl-4">
+                        <div class="custom-card h-100 mb-0">
+                            <div class="custom-card-header"><span>7. Discipline-wise Distribution</span></div>
+                            <div class="card-body p-3">
+                                <div class="chart-container"><canvas id="chartDiscipline"></canvas><div class="no-data-overlay"><i class="fa-solid fa-chart-simple fs-3 mb-2"></i>No matching data</div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Students by District -->
+                    <div class="col-12 col-lg-6">
+                        <div class="custom-card h-100 mb-0">
+                            <div class="custom-card-header"><span>2. Students by District</span></div>
+                            <div class="card-body p-3">
+                                <div class="chart-container tall"><canvas id="chartDistrict"></canvas><div class="no-data-overlay"><i class="fa-solid fa-chart-simple fs-3 mb-2"></i>No matching data</div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 6. Programme-wise Student Strength -->
+                    <div class="col-12 col-lg-6">
+                        <div class="custom-card h-100 mb-0">
+                            <div class="custom-card-header"><span>6. Programme-wise Student Strength</span></div>
+                            <div class="card-body p-3">
+                                <div class="chart-container tall"><canvas id="chartProgram"></canvas><div class="no-data-overlay"><i class="fa-solid fa-chart-simple fs-3 mb-2"></i>No matching data</div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Students by Category -->
+                    <div class="col-12 col-lg-6">
+                        <div class="custom-card h-100 mb-0">
+                            <div class="custom-card-header"><span>4. Students by Category</span></div>
+                            <div class="card-body p-3">
+                                <div class="chart-container"><canvas id="chartCategory"></canvas><div class="no-data-overlay"><i class="fa-solid fa-chart-simple fs-3 mb-2"></i>No matching data</div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 5. Students by Year -->
+                    <div class="col-12 col-lg-6">
+                        <div class="custom-card h-100 mb-0">
+                            <div class="custom-card-header"><span>5. Students by Year</span></div>
+                            <div class="card-body p-3">
+                                <div class="chart-container"><canvas id="chartYear"></canvas><div class="no-data-overlay"><i class="fa-solid fa-chart-simple fs-3 mb-2"></i>No matching data</div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 8. Gender-wise Programme Distribution -->
+                    <div class="col-12 col-lg-6">
+                        <div class="custom-card h-100 mb-0">
+                            <div class="custom-card-header"><span>8. Gender-wise Programme Distribution (Stacked)</span></div>
+                            <div class="card-body p-3">
+                                <div class="chart-container tall"><canvas id="chartGenderProgram"></canvas><div class="no-data-overlay"><i class="fa-solid fa-chart-simple fs-3 mb-2"></i>No matching data</div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 10. Category-wise Gender Distribution -->
+                    <div class="col-12 col-lg-6">
+                        <div class="custom-card h-100 mb-0">
+                            <div class="custom-card-header"><span>10. Category-wise Gender Distribution (Stacked)</span></div>
+                            <div class="card-body p-3">
+                                <div class="chart-container tall"><canvas id="chartCategoryGender"></canvas><div class="no-data-overlay"><i class="fa-solid fa-chart-simple fs-3 mb-2"></i>No matching data</div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 9. District-wise Gender Distribution -->
+                    <div class="col-12">
+                        <div class="custom-card mb-0">
+                            <div class="custom-card-header"><span>9. District-wise Gender Distribution (Stacked)</span></div>
+                            <div class="card-body p-3">
+                                <div class="chart-container tall"><canvas id="chartDistrictGender"></canvas><div class="no-data-overlay"><i class="fa-solid fa-chart-simple fs-3 mb-2"></i>No matching data</div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= VIEW 2: STUDENT DATABASE ================= -->
+            <section id="view-database" class="view-section">
+                <div class="custom-card">
+                    <div class="custom-card-header">
+                        <span><i class="fa-solid fa-table me-2 text-primary"></i>Master Student Database</span>
+                        <div class="d-flex flex-wrap gap-2 no-print">
+                            <button class="btn btn-sm btn-danger d-none" id="bulkDeleteBtn">
+                                <i class="fa-solid fa-trash me-1"></i> Delete Selected (<span id="selectedCount">0</span>)
+                            </button>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="window.print()">
+                                <i class="fa-solid fa-print me-1"></i> Print List
+                            </button>
+                            <button class="btn btn-sm btn-navy" id="quickAddStudentBtn">
+                                <i class="fa-solid fa-plus me-1"></i> Add Student
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Search & Filter Bar -->
+                    <div class="p-3 bg-light border-bottom filter-bar">
+                        <div class="row g-2 align-items-end">
+                            <div class="col-12 col-md-4">
+                                <label class="form-label small fw-semibold text-muted mb-1">Global Search</label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+                                    <input type="text" class="form-control" id="dbGlobalSearch" placeholder="Search across all fields...">
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <label class="form-label small fw-semibold text-muted mb-1">Search by USN No</label>
+                                <input type="text" class="form-control form-control-sm" id="dbUsnSearch" placeholder="e.g., 1RV23CS001">
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <label class="form-label small fw-semibold text-muted mb-1">Search by Student Name</label>
+                                <input type="text" class="form-control form-control-sm" id="dbNameSearch" placeholder="Enter student name...">
+                            </div>
+                            <div class="col-12 col-md-2 d-flex gap-2">
+                                <select class="form-select form-select-sm" id="dbPageSize" title="Records per page">
+                                    <option value="10">10 / page</option>
+                                    <option value="25" selected>25 / page</option>
+                                    <option value="50">50 / page</option>
+                                    <option value="100">100 / page</option>
+                                </select>
+                                <button class="btn btn-sm btn-outline-secondary" id="clearDbSearchBtn" title="Clear Search">
+                                    <i class="fa-solid fa-xmark"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mt-2 d-flex justify-content-between align-items-center small text-muted">
+                            <span id="dbTotalInfo">Showing 0 of 0 records</span>
+                            <span id="dbSlicerNotice" class="text-primary d-none">
+                                <i class="fa-solid fa-filter me-1"></i> Dashboard slicers are active. <a href="#" id="clearSlicersFromDb">Clear slicers</a>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Table -->
+                    <div class="table-responsive-sticky">
+                        <table class="table table-hover table-custom mb-0" id="studentTable">
+                            <thead>
+                                <tr>
+                                    <th class="no-print text-center" style="width: 40px;">
+                                        <input class="form-check-input" type="checkbox" id="selectAllCheckbox">
+                                    </th>
+                                    <th class="sortable" data-sort="SL No.">SL No. <i class="fa-solid fa-sort ms-1 opacity-50"></i></th>
+                                    <th class="sortable" data-sort="USN No">USN No <i class="fa-solid fa-sort ms-1 opacity-50"></i></th>
+                                    <th class="sortable" data-sort="STUDENT NAME">STUDENT NAME <i class="fa-solid fa-sort ms-1 opacity-50"></i></th>
+                                    <th class="sortable" data-sort="Gender">Gender <i class="fa-solid fa-sort ms-1 opacity-50"></i></th>
+                                    <th class="sortable" data-sort="District">District <i class="fa-solid fa-sort ms-1 opacity-50"></i></th>
+                                    <th class="sortable" data-sort="Religion">Religion <i class="fa-solid fa-sort ms-1 opacity-50"></i></th>
+                                    <th class="sortable" data-sort="Category">Category <i class="fa-solid fa-sort ms-1 opacity-50"></i></th>
+                                    <th class="sortable" data-sort="Year">Year <i class="fa-solid fa-sort ms-1 opacity-50"></i></th>
+                                    <th class="sortable" data-sort="Program Name">Program Name <i class="fa-solid fa-sort ms-1 opacity-50"></i></th>
+                                    <th class="sortable" data-sort="Discipline">Discipline <i class="fa-solid fa-sort ms-1 opacity-50"></i></th>
+                                    <th class="no-print text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentTableBody"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination Bar -->
+                    <div class="p-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2 pagination-bar">
+                        <div class="small text-muted" id="paginationInfo">Page 1 of 1</div>
+                        <nav aria-label="Student pagination">
+                            <ul class="pagination pagination-sm mb-0" id="paginationControls"></ul>
+                        </nav>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= VIEW 3: ADD / EDIT STUDENT ================= -->
+            <section id="view-add-student" class="view-section">
+                <div class="row justify-content-center">
+                    <div class="col-12 col-xl-9">
+                        <div class="custom-card">
+                            <div class="custom-card-header">
+                                <span id="studentFormTitle"><i class="fa-solid fa-user-plus me-2 text-primary"></i>Add New Student Record</span>
+                                <span class="badge bg-info-subtle text-info d-none" id="editModeBadge">Editing Mode</span>
+                            </div>
+                            <div class="card-body p-4">
+                                <form id="studentForm" novalidate>
+                                    <input type="hidden" id="editingOriginalUsn" value="">
+                                    <div class="row g-3">
+                                        <div class="col-12 col-md-4">
+                                            <label class="form-label fw-semibold">USN No <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control text-uppercase" id="inputUsn" placeholder="e.g., 1RV24CS101" required>
+                                            <div class="invalid-feedback">Please enter a unique USN No.</div>
+                                        </div>
+                                        <div class="col-12 col-md-8">
+                                            <label class="form-label fw-semibold">STUDENT NAME <span class="text-danger">*</span></label>
+                                            <input type="text" class="form-control" id="inputName" placeholder="Full Name of the Student" required>
+                                            <div class="invalid-feedback">Student Name is required.</div>
+                                        </div>
+                                        <div class="col-12 col-md-4">
+                                            <label class="form-label fw-semibold">Gender <span class="text-danger">*</span></label>
+                                            <select class="form-select" id="inputGender" required>
+                                                <option value="">-- Select Gender --</option>
+                                                <option value="Male">Male</option>
+                                                <option value="Female">Female</option>
+                                                <option value="Other">Other</option>
+                                            </select>
+                                            <div class="invalid-feedback">Please select Gender.</div>
+                                        </div>
+                                        <div class="col-12 col-md-4">
+                                            <label class="form-label fw-semibold">District <span class="text-danger">*</span></label>
+                                            <input class="form-control" list="districtOptions" id="inputDistrict" placeholder="Select or type District" required>
+                                            <datalist id="districtOptions"></datalist>
+                                            <div class="invalid-feedback">District is required.</div>
+                                        </div>
+                                        <div class="col-12 col-md-4">
+                                            <label class="form-label fw-semibold">Religion <span class="text-danger">*</span></label>
+                                            <input class="form-control" list="religionOptions" id="inputReligion" placeholder="Select or type Religion" required>
+                                            <datalist id="religionOptions"></datalist>
+                                            <div class="invalid-feedback">Religion is required.</div>
+                                        </div>
+                                        <div class="col-12 col-md-4">
+                                            <label class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
+                                            <input class="form-control" list="categoryOptions" id="inputCategory" placeholder="e.g., GM, 2A, SC, ST" required>
+                                            <datalist id="categoryOptions"></datalist>
+                                            <div class="invalid-feedback">Category is required.</div>
+                                        </div>
+                                        <div class="col-12 col-md-4">
+                                            <label class="form-label fw-semibold">Year <span class="text-danger">*</span></label>
+                                            <input class="form-control" list="yearOptions" id="inputYear" placeholder="e.g., 2026" required>
+                                            <datalist id="yearOptions"></datalist>
+                                            <div class="invalid-feedback">Year is required.</div>
+                                        </div>
+                                        <div class="col-12 col-md-4">
+                                            <label class="form-label fw-semibold">Program Name <span class="text-danger">*</span></label>
+                                            <input class="form-control" list="programOptions" id="inputProgram" placeholder="e.g., B.E., BCA, MBA" required>
+                                            <datalist id="programOptions"></datalist>
+                                            <div class="invalid-feedback">Program Name is required.</div>
+                                        </div>
+                                        <div class="col-12 col-md-6">
+                                            <label class="form-label fw-semibold">Discipline <span class="text-danger">*</span></label>
+                                            <input class="form-control" list="disciplineOptions" id="inputDiscipline" placeholder="e.g., Computer Science" required>
+                                            <datalist id="disciplineOptions"></datalist>
+                                            <div class="invalid-feedback">Discipline is required.</div>
+                                        </div>
+                                        <div class="col-12 col-md-6 d-flex align-items-end">
+                                            <div class="alert alert-light border w-100 mb-0 py-2 small text-muted">
+                                                <i class="fa-solid fa-circle-info me-1"></i> <strong>SL No.</strong> is automatically generated and maintained sequentially.
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <hr class="my-4">
+                                    <div class="d-flex flex-wrap gap-2 justify-content-end">
+                                        <button type="button" class="btn btn-outline-secondary" id="clearFormBtn">
+                                            <i class="fa-solid fa-eraser me-1"></i> Clear Form
+                                        </button>
+                                        <button type="button" class="btn btn-outline-danger" id="cancelEntryBtn">
+                                            <i class="fa-solid fa-xmark me-1"></i> Cancel
+                                        </button>
+                                        <button type="submit" class="btn btn-navy px-4" id="saveStudentBtn">
+                                            <i class="fa-solid fa-floppy-disk me-1"></i> Save Student
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= VIEW 4: IMPORT EXCEL ================= -->
+            <section id="view-import" class="view-section">
+                <div class="custom-card">
+                    <div class="custom-card-header">
+                        <span><i class="fa-solid fa-file-excel me-2 text-success"></i>Import Student Data (.xlsx, .xls, .csv)</span>
+                        <button class="btn btn-sm btn-outline-navy" id="downloadTemplateBtn">
+                            <i class="fa-solid fa-download me-1"></i> Download Excel Template
+                        </button>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="dropzone" id="excelDropzone">
+                            <i class="fa-solid fa-cloud-arrow-up fs-1 text-primary mb-2"></i>
+                            <h6 class="fw-bold">Drag & Drop your Excel / CSV file here</h6>
+                            <p class="text-muted small mb-3">Supports .xlsx, .xls, and .csv formats. Column headings will be matched automatically.</p>
+                            <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" class="d-none">
+                            <button type="button" class="btn btn-navy btn-sm px-4" onclick="document.getElementById('excelFileInput').click()">
+                                <i class="fa-solid fa-folder-open me-1"></i> Browse File
+                            </button>
+                        </div>
+
+                        <!-- Preview & Options Area -->
+                        <div id="importPreviewSection" class="d-none mt-4">
+                            <div class="row g-2 mb-3">
+                                <div class="col-6 col-md-3">
+                                    <div class="p-2 border rounded bg-light text-center">
+                                        <div class="small text-muted">Total Rows Read</div>
+                                        <div class="fw-bold fs-5" id="impTotalCount">0</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="p-2 border rounded bg-success-subtle text-center">
+                                        <div class="small text-success">Valid Rows</div>
+                                        <div class="fw-bold fs-5 text-success" id="impValidCount">0</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="p-2 border rounded bg-danger-subtle text-center">
+                                        <div class="small text-danger">Invalid / Missing</div>
+                                        <div class="fw-bold fs-5 text-danger" id="impInvalidCount">0</div>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-3">
+                                    <div class="p-2 border rounded bg-warning-subtle text-center">
+                                        <div class="small text-warning-emphasis">Duplicate USNs</div>
+                                        <div class="fw-bold fs-5 text-warning-emphasis" id="impDuplicateCount">0</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Import Mode Selection -->
+                            <div class="p-3 border rounded bg-light mb-3">
+                                <div class="fw-semibold mb-2">Select Import Mode:</div>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="radio" name="importMode" id="modeAppend" value="append" checked>
+                                    <label class="form-check-label" for="modeAppend">
+                                        <strong>Mode 2: Append / Update Database</strong> (Recommended) — Adds new students by unique USN.
+                                    </label>
+                                    <div class="ms-4 mt-1" id="appendSubOptions">
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio" name="dupHandling" id="dupUpdate" value="update" checked>
+                                            <label class="form-check-label small" for="dupUpdate">Update existing USN records</label>
+                                        </div>
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="radio" name="dupHandling" id="dupSkip" value="skip">
+                                            <label class="form-check-label small" for="dupSkip">Skip duplicate USNs</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="importMode" id="modeReplace" value="replace">
+                                    <label class="form-check-label text-danger" for="modeReplace">
+                                        <strong>Mode 1: Replace Existing Database</strong> — Deletes all current records and replaces with valid uploaded rows.
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="fw-bold mb-0">Data Preview (Showing up to 100 rows)</h6>
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-sm btn-outline-secondary" id="cancelImportBtn">Cancel</button>
+                                    <button class="btn btn-sm btn-success px-3" id="executeImportBtn">
+                                        <i class="fa-solid fa-check me-1"></i> Confirm & Import Data
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="table-responsive" style="max-height: 360px; overflow: auto; border: 1px solid #dee2e6; border-radius: 8px;">
+                                <table class="table table-sm table-bordered mb-0" style="font-size: 0.8rem;">
+                                    <thead class="table-dark sticky-top">
+                                        <tr>
+                                            <th>Row</th>
+                                            <th>Status</th>
+                                            <th>USN No</th>
+                                            <th>STUDENT NAME</th>
+                                            <th>Gender</th>
+                                            <th>District</th>
+                                            <th>Religion</th>
+                                            <th>Category</th>
+                                            <th>Year</th>
+                                            <th>Program Name</th>
+                                            <th>Discipline</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="importPreviewBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Import Summary Result -->
+                        <div id="importResultAlert" class="alert alert-info mt-3 d-none"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= VIEW 5: EXPORT & REPORTS ================= -->
+            <section id="view-export" class="view-section">
+                <div class="row g-3">
+                    <!-- Export Actions -->
+                    <div class="col-12">
+                        <div class="custom-card">
+                            <div class="custom-card-header">
+                                <span><i class="fa-solid fa-file-arrow-down me-2 text-primary"></i>Export Student Database & Analytics</span>
+                            </div>
+                            <div class="card-body p-3">
+                                <div class="row g-3">
+                                    <div class="col-12 col-md-6 col-xl-4">
+                                        <button class="btn btn-outline-success w-100 h-100 p-3 text-start d-flex align-items-center gap-3" id="expCompleteExcel">
+                                            <i class="fa-solid fa-file-excel fs-2"></i>
+                                            <div>
+                                                <div class="fw-bold">Complete Database (.xlsx)</div>
+                                                <small class="text-muted">All records with exact 10 columns</small>
+                                            </div>
+                                        </button>
+                                    </div>
+                                    <div class="col-12 col-md-6 col-xl-4">
+                                        <button class="btn btn-outline-primary w-100 h-100 p-3 text-start d-flex align-items-center gap-3" id="expFilteredExcel">
+                                            <i class="fa-solid fa-filter-circle-dollar fs-2"></i>
+                                            <div>
+                                                <div class="fw-bold">Filtered Records (.xlsx)</div>
+                                                <small class="text-muted">Currently filtered dashboard subset</small>
+                                            </div>
+                                        </button>
+                                    </div>
+                                    <div class="col-12 col-md-6 col-xl-4">
+                                        <button class="btn btn-outline-secondary w-100 h-100 p-3 text-start d-flex align-items-center gap-3" id="expCsv">
+                                            <i class="fa-solid fa-file-csv fs-2"></i>
+                                            <div>
+                                                <div class="fw-bold">Database as CSV (.csv)</div>
+                                                <small class="text-muted">Universal comma-separated file</small>
+                                            </div>
+                                        </button>
+                                    </div>
+                                    <div class="col-12 col-md-6 col-xl-6">
+                                        <button class="btn btn-outline-navy w-100 h-100 p-3 text-start d-flex align-items-center gap-3" id="expSummaryExcel">
+                                            <i class="fa-solid fa-chart-line fs-2"></i>
+                                            <div>
+                                                <div class="fw-bold">Dashboard Summary Data (.xlsx)</div>
+                                                <small class="text-muted">KPIs and automated insights sheet</small>
+                                            </div>
+                                        </button>
+                                    </div>
+                                    <div class="col-12 col-md-6 col-xl-6">
+                                        <button class="btn btn-outline-info w-100 h-100 p-3 text-start d-flex align-items-center gap-3" id="expChartsExcel">
+                                            <i class="fa-solid fa-table-cells fs-2"></i>
+                                            <div>
+                                                <div class="fw-bold">Chart Data Multi-Sheet (.xlsx)</div>
+                                                <small class="text-muted">District, Programme, Category, Religion, Year tables</small>
+                                            </div>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Advanced Reports -->
+                    <div class="col-12">
+                        <div class="custom-card">
+                            <div class="custom-card-header">
+                                <span><i class="fa-solid fa-file-lines me-2 text-primary"></i>Advanced Institutional Reports (IQAC Ready)</span>
+                                <button class="btn btn-sm btn-outline-secondary no-print" onclick="window.print()">
+                                    <i class="fa-solid fa-print me-1"></i> Print Report
+                                </button>
+                            </div>
+                            <div class="card-body p-3">
+                                <div class="d-flex flex-wrap gap-2 mb-3 no-print">
+                                    <button class="btn btn-sm btn-navy report-tab-btn" data-report="district">District-wise Enrolment</button>
+                                    <button class="btn btn-sm btn-outline-navy report-tab-btn" data-report="program">Programme-wise Enrolment</button>
+                                    <button class="btn btn-sm btn-outline-navy report-tab-btn" data-report="gender">Gender-wise Enrolment</button>
+                                    <button class="btn btn-sm btn-outline-navy report-tab-btn" data-report="category">Category-wise Enrolment</button>
+                                    <button class="btn btn-sm btn-outline-navy report-tab-btn" data-report="missing">Missing Data Report</button>
+                                    <button class="btn btn-sm btn-outline-navy report-tab-btn" data-report="duplicates">Duplicate USN Check</button>
+                                </div>
+                                <div id="reportOutputArea" class="border rounded p-3 bg-white"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= VIEW 6: SETTINGS & BACKUP ================= -->
+            <section id="view-settings" class="view-section">
+                <div class="row g-3">
+                    <div class="col-12 col-lg-7">
+                        <div class="custom-card">
+                            <div class="custom-card-header">
+                                <span><i class="fa-solid fa-database me-2 text-primary"></i>Storage & Data Backup</span>
+                            </div>
+                            <div class="card-body p-4">
+                                <div class="alert alert-warning d-flex gap-2 align-items-start">
+                                    <i class="fa-solid fa-triangle-exclamation fs-5 mt-1"></i>
+                                    <div class="small">
+                                        <strong>Important LocalStorage Notice:</strong> All student records are stored locally inside this web browser on your current device. Data is <strong>not</strong> automatically synchronized across different computers or browsers. Always download a regular backup file.
+                                    </div>
+                                </div>
+
+                                <div class="d-flex flex-column gap-3 mt-3">
+                                    <div class="p-3 border rounded d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                        <div>
+                                            <div class="fw-bold">Backup Database (JSON)</div>
+                                            <small class="text-muted">Download a complete snapshot of all records.</small>
+                                        </div>
+                                        <button class="btn btn-navy btn-sm" id="backupJsonBtn">
+                                            <i class="fa-solid fa-download me-1"></i> Download Backup
+                                        </button>
+                                    </div>
+
+                                    <div class="p-3 border rounded d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                        <div>
+                                            <div class="fw-bold">Restore Database (JSON)</div>
+                                            <small class="text-muted">Upload a previously downloaded JSON backup file.</small>
+                                        </div>
+                                        <div>
+                                            <input type="file" id="restoreJsonInput" accept=".json" class="d-none">
+                                            <button class="btn btn-outline-primary btn-sm" onclick="document.getElementById('restoreJsonInput').click()">
+                                                <i class="fa-solid fa-upload me-1"></i> Restore Backup
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="p-3 border rounded d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                        <div>
+                                            <div class="fw-bold">Reload Demo Sample Data</div>
+                                            <small class="text-muted">Replace current records with 50 realistic Karnataka college student records.</small>
+                                        </div>
+                                        <button class="btn btn-outline-warning btn-sm" id="reloadSampleBtn">
+                                            <i class="fa-solid fa-rotate me-1"></i> Reload Demo Data
+                                        </button>
+                                    </div>
+
+                                    <div class="p-3 border border-danger rounded bg-danger-subtle d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                        <div>
+                                            <div class="fw-bold text-danger">Clear Entire Database</div>
+                                            <small class="text-danger-emphasis">Permanently delete all student records from this browser.</small>
+                                        </div>
+                                        <button class="btn btn-danger btn-sm" id="clearDatabaseBtn">
+                                            <i class="fa-solid fa-trash-can me-1"></i> Clear All Data
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-lg-5">
+                        <div class="custom-card">
+                            <div class="custom-card-header">
+                                <span><i class="fa-solid fa-circle-info me-2 text-primary"></i>Database Statistics</span>
+                            </div>
+                            <div class="card-body p-4">
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item d-flex justify-content-between px-0">
+                                        <span class="text-muted">Total Stored Records</span>
+                                        <strong id="statTotalRecords">0</strong>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between px-0">
+                                        <span class="text-muted">Unique Districts</span>
+                                        <strong id="statDistricts">0</strong>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between px-0">
+                                        <span class="text-muted">Unique Programmes</span>
+                                        <strong id="statProgrammes">0</strong>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between px-0">
+                                        <span class="text-muted">Estimated Storage Used</span>
+                                        <strong id="statStorageSize">0 KB</strong>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between px-0">
+                                        <span class="text-muted">Last Updated</span>
+                                        <strong id="statLastUpdated">--</strong>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Student Profile Modal -->
+    <div class="modal fade" id="profileModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header text-white" style="background: var(--navy-dark);">
+                    <h5 class="modal-title"><i class="fa-solid fa-id-card me-2"></i>Student Profile</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4" id="profileModalBody"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="profileEditBtn">
+                        <i class="fa-solid fa-pen-to-square me-1"></i> Edit Record
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reusable Confirmation Modal -->
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="confirmModalTitle">Confirm Action</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="confirmModalBody">Are you sure?</div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger btn-sm" id="confirmModalOkBtn">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer" style="z-index: 1090;"></div>
+
+    <!-- CDN Libraries: Bootstrap 5, Chart.js, SheetJS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <script>
+        /* =========================================================================
+           COLLEGE STUDENT DATABASE MANAGEMENT SYSTEM - CORE JAVASCRIPT
+           ========================================================================= */
+
+        const STORAGE_KEY = 'eduVault_student_db_v1';
+        const META_KEY = 'eduVault_student_meta_v1';
+
+        const EXACT_COLUMNS = [
+            'SL No.', 'USN No', 'STUDENT NAME', 'Gender', 'District',
+            'Religion', 'Category', 'Year', 'Program Name', 'Discipline'
+        ];
+
+        // Global Application State
+        let studentsDB = [];
+        let activeFilters = {
+            'Gender': 'All',
+            'District': 'All',
+            'Religion': 'All',
+            'Category': 'All',
+            'Year': 'All',
+            'Program Name': 'All',
+            'Discipline': 'All'
+        };
+        let dbState = {
+            sortField: 'SL No.',
+            sortDir: 'asc',
+            currentPage: 1,
+            pageSize: 25,
+            selectedUsns: new Set()
+        };
+        let charts = {};
+        let parsedImportRows = [];
+        let confirmCallback = null;
+        let currentReportType = 'district';
+
+        // Realistic Preload Data (50 Karnataka College Students)
+        const DEMO_STUDENTS = [
+            ["1RV23CS001","Aarav Kulkarni","Male","Bengaluru Urban","Hindu","GM","2023","B.E.","Computer Science"],
+            ["1RV23CS002","Ananya Rao","Female","Dakshina Kannada","Hindu","GM","2023","B.E.","Computer Science"],
+            ["1RV23EC003","Mohammed Faizan","Male","Mysuru","Muslim","2B","2023","B.E.","Electronics"],
+            ["1RV23EC004","Kavya Gowda","Female","Mandya","Hindu","3A","2023","B.E.","Electronics"],
+            ["1RV23AD005","Rohan Deshmukh","Male","Belagavi","Hindu","3B","2023","B.E.","AI & Data Science"],
+            ["1RV23AD006","Shreya Shetty","Female","Udupi","Hindu","3B","2023","B.E.","AI & Data Science"],
+            ["1RV23ME007","Siddharth Patil","Male","Dharwad","Hindu","3B","2023","B.E.","Mechanical"],
+            ["1RV23ME008","Prashanth Kumar","Male","Tumakuru","Hindu","SC","2023","B.E.","Mechanical"],
+            ["1RV24BC009","Neha D'Souza","Female","Dakshina Kannada","Christian","3B","2024","BCA","Computer Science"],
+            ["1RV24BC010","Darshan Naik","Male","Shivamogga","Hindu","ST","2024","BCA","Computer Science"],
+            ["1RV24BC011","Aisha Siddiqui","Female","Bengaluru Urban","Muslim","2B","2024","BCA","AI & Data Science"],
+            ["1RV24BC012","Vikram Jain","Male","Belagavi","Jain","3B","2024","BCA","Computer Science"],
+            ["1RV24CM013","Pooja Hegde","Female","Udupi","Hindu","GM","2024","B.Com","Commerce"],
+            ["1RV24CM014","Karthik Reddy","Male","Bengaluru Urban","Hindu","3A","2024","B.Com","Commerce"],
+            ["1RV24CM015","Zoya Khan","Female","Mysuru","Muslim","2B","2024","B.Com","Commerce"],
+            ["1RV24CM016","Harshitha S","Female","Tumakuru","Hindu","2A","2024","B.Com","Commerce"],
+            ["1RV24SC017","Nikhil Bhat","Male","Dakshina Kannada","Hindu","GM","2024","B.Sc","Physics"],
+            ["1RV24SC018","Divya Shree","Female","Mandya","Hindu","3A","2024","B.Sc","Physics"],
+            ["1RV24SC019","Gurpreet Singh","Male","Bengaluru Urban","Sikh","GM","2024","B.Sc","Computer Science"],
+            ["1RV24SC020","Meghana Murthy","Female","Mysuru","Hindu","GM","2024","B.Sc","Physics"],
+            ["1RV25MB021","Abhishek Joshi","Male","Dharwad","Hindu","GM","2025","MBA","Management"],
+            ["1RV25MB022","Sneha Nair","Female","Bengaluru Urban","Hindu","GM","2025","MBA","Management"],
+            ["1RV25MB023","Syed Imran","Male","Tumakuru","Muslim","2B","2025","MBA","Management"],
+            ["1RV25MB024","Rakshitha B","Female","Shivamogga","Hindu","2A","2025","MBA","Management"],
+            ["1RV25MC025","Adithya Kamath","Male","Udupi","Hindu","GM","2025","MCA","Computer Science"],
+            ["1RV25MC026","Priya Sharma","Female","Bengaluru Urban","Hindu","GM","2025","MCA","AI & Data Science"],
+            ["1RV25MC027","Manoj Gowda","Male","Mandya","Hindu","3A","2025","MCA","Computer Science"],
+            ["1RV25MC028","Roshni Fernandes","Female","Dakshina Kannada","Christian","3B","2025","MCA","AI & Data Science"],
+            ["1RV25CS029","Sujay Kulkarni","Male","Belagavi","Hindu","GM","2025","B.E.","Computer Science"],
+            ["1RV25CS030","Bhavana K","Female","Mysuru","Hindu","SC","2025","B.E.","Computer Science"],
+            ["1RV25EC031","Chirag Jain","Male","Dharwad","Jain","3B","2025","B.E.","Electronics"],
+            ["1RV25EC032","Deepika R","Female","Bengaluru Urban","Hindu","2A","2025","B.E.","Electronics"],
+            ["1RV25AD033","Farhan Ahmed","Male","Shivamogga","Muslim","2B","2025","B.E.","AI & Data Science"],
+            ["1RV25AD034","Ishita Verma","Female","Bengaluru Urban","Hindu","GM","2025","B.E.","AI & Data Science"],
+            ["1RV25ME035","Tejaswini M","Female","Tumakuru","Hindu","ST","2025","B.E.","Mechanical"],
+            ["1RV26CS036","Arjun Alva","Male","Dakshina Kannada","Hindu","3B","2026","B.E.","Computer Science"],
+            ["1RV26CS037","Tanvi Shenoy","Female","Udupi","Hindu","GM","2026","B.E.","Computer Science"],
+            ["1RV26EC038","Rahul Dravid P","Male","Bengaluru Urban","Hindu","GM","2026","B.E.","Electronics"],
+            ["1RV26AD039","Sana Parveen","Female","Belagavi","Muslim","2B","2026","B.E.","AI & Data Science"],
+            ["1RV26ME040","Varun Shetty","Male","Shivamogga","Hindu","3B","2026","B.E.","Mechanical"],
+            ["1RV26BC041","Keerthi N","Female","Mysuru","Hindu","SC","2026","BCA","Computer Science"],
+            ["1RV26BC042","Joel Joseph","Male","Bengaluru Urban","Christian","3B","2026","BCA","AI & Data Science"],
+            ["1RV26CM043","Sahana Bhat","Female","Dharwad","Hindu","GM","2026","B.Com","Commerce"],
+            ["1RV26CM044","Rakesh Gowda","Male","Mandya","Hindu","3A","2026","B.Com","Commerce"],
+            ["1RV26MS045","Anirudh Rao","Male","Bengaluru Urban","Hindu","GM","2026","M.Sc","Physics"],
+            ["1RV26MS046","Lakshmi Devi","Female","Tumakuru","Hindu","2A","2026","M.Sc","Physics"],
+            ["1RV26MB047","Kiran Kumar","Male","Mysuru","Hindu","ST","2026","MBA","Management"],
+            ["1RV26MB048","Nandini S","Female","Bengaluru Urban","Hindu","2A","2026","MBA","Management"],
+            ["1RV26MC049","Tenzin Dorje","Male","Mysuru","Buddhist","GM","2026","MCA","Computer Science"],
+            ["1RV26SC050","Amrutha V","Female","Dakshina Kannada","Hindu","2A","2026","B.Sc","Computer Science"]
+        ];
+
+        // Chart Color Palette (Institutional & Modern)
+        const PALETTE = [
+            '#1a3f7a', '#2b8a3e', '#d63384', '#fd7e14', '#6f42c1',
+            '#0ca678', '#1971c2', '#e8590c', '#495057', '#ae3ec9',
+            '#1098ad', '#f08c00', '#364fc7', '#c2255c'
+        ];
+
+        /* ---------------- INITIALIZATION ---------------- */
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFromStorage();
+            setupEventListeners();
+            populateDatalists();
+            refreshAllViews();
+        });
+
+        function buildDemoData() {
+            return DEMO_STUDENTS.map((row, idx) => ({
+                'SL No.': idx + 1,
+                'USN No': row[0],
+                'STUDENT NAME': row[1],
+                'Gender': row[2],
+                'District': row[3],
+                'Religion': row[4],
+                'Category': row[5],
+                'Year': row[6],
+                'Program Name': row[7],
+                'Discipline': row[8]
+            }));
+        }
+
+        function loadFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        studentsDB = parsed;
+                    } else {
+                        studentsDB = buildDemoData();
+                        saveToStorage();
+                    }
+                } else {
+                    studentsDB = buildDemoData();
+                    saveToStorage();
+                }
+            } catch (e) {
+                console.error('Failed to read LocalStorage:', e);
+                studentsDB = buildDemoData();
+            }
+            renumberSLNo();
+            updateLastUpdatedUI();
+        }
+
+        function saveToStorage() {
+            renumberSLNo();
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(studentsDB));
+                const now = new Date().toLocaleString('en-IN', {
+                    day: '2-digit', month: 'short', year: 'numeric',
+                    hour: '2-digit', minute: '2-digit', second: '2-digit'
+                });
+                localStorage.setItem(META_KEY, JSON.stringify({ lastUpdated: now }));
+            } catch (e) {
+                showToast('Storage quota exceeded or unavailable!', 'danger');
+            }
+            updateLastUpdatedUI();
+        }
+
+        function renumberSLNo() {
+            studentsDB.forEach((s, i) => { s['SL No.'] = i + 1; });
+        }
+
+        function updateLastUpdatedUI() {
+            let text = 'Not recorded';
+            try {
+                const meta = JSON.parse(localStorage.getItem(META_KEY) || '{}');
+                if (meta.lastUpdated) text = meta.lastUpdated;
+            } catch (e) {}
+            document.getElementById('lastUpdatedDisplay').innerHTML = `<i class="fa-regular fa-clock me-1"></i> Last Updated: ${text}`;
+            document.getElementById('statLastUpdated').textContent = text;
+            document.getElementById('headerTotalBadge').textContent = `${studentsDB.length} Records`;
+        }
+
+        /* ---------------- EVENT LISTENERS ---------------- */
+        function setupEventListeners() {
+            // Sidebar Navigation
+            document.querySelectorAll('.nav-link-custom').forEach(btn => {
+                btn.addEventListener('click', () => switchView(btn.dataset.view));
+            });
+
+            // Mobile Menu
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+                sidebar.classList.toggle('show');
+                overlay.classList.toggle('show');
+            });
+            overlay.addEventListener('click', () => {
+                sidebar.classList.remove('show');
+                overlay.classList.remove('show');
+            });
+
+            // Refresh Dashboard
+            document.getElementById('refreshDashboardBtn').addEventListener('click', () => {
+                refreshAllViews();
+                showToast('Dashboard and database refreshed.', 'success');
+            });
+
+            // Slicers
+            document.querySelectorAll('.slicer-select').forEach(sel => {
+                sel.addEventListener('change', (e) => {
+                    activeFilters[e.target.dataset.field] = e.target.value;
+                    dbState.currentPage = 1;
+                    refreshDashboard();
+                    renderDatabaseTable();
+                });
+            });
+
+            document.getElementById('resetFiltersBtn').addEventListener('click', resetAllFilters);
+            document.getElementById('clearSlicersFromDb').addEventListener('click', (e) => {
+                e.preventDefault();
+                resetAllFilters();
+            });
+
+            // Quick Add Button
+            document.getElementById('quickAddStudentBtn').addEventListener('click', () => {
+                resetStudentForm();
+                switchView('add-student');
+            });
+
+            // Database Search & Pagination
+            ['dbGlobalSearch', 'dbUsnSearch', 'dbNameSearch'].forEach(id => {
+                document.getElementById(id).addEventListener('input', () => {
+                    dbState.currentPage = 1;
+                    renderDatabaseTable();
+                });
+            });
+            document.getElementById('dbPageSize').addEventListener('change', (e) => {
+                dbState.pageSize = parseInt(e.target.value, 10);
+                dbState.currentPage = 1;
+                renderDatabaseTable();
+            });
+            document.getElementById('clearDbSearchBtn').addEventListener('click', () => {
+                document.getElementById('dbGlobalSearch').value = '';
+                document.getElementById('dbUsnSearch').value = '';
+                document.getElementById('dbNameSearch').value = '';
+                dbState.currentPage = 1;
+                renderDatabaseTable();
+            });
+
+            // Sorting
+            document.querySelectorAll('#studentTable thead th.sortable').forEach(th => {
+                th.addEventListener('click', () => {
+                    const field = th.dataset.sort;
+                    if (dbState.sortField === field) {
+                        dbState.sortDir = dbState.sortDir === 'asc' ? 'desc' : 'asc';
+                    } else {
+                        dbState.sortField = field;
+                        dbState.sortDir = 'asc';
+                    }
+                    renderDatabaseTable();
+                });
+            });
+
+            // Select All Checkbox & Bulk Delete
+            document.getElementById('selectAllCheckbox').addEventListener('change', (e) => {
+                const checked = e.target.checked;
+                document.querySelectorAll('.row-select-cb').forEach(cb => {
+                    cb.checked = checked;
+                    if (checked) dbState.selectedUsns.add(cb.dataset.usn);
+                    else dbState.selectedUsns.delete(cb.dataset.usn);
+                });
+                updateBulkDeleteUI();
+            });
+
+            document.getElementById('bulkDeleteBtn').addEventListener('click', () => {
+                const count = dbState.selectedUsns.size;
+                if (count === 0) return;
+                openConfirmModal(
+                    'Delete Selected Students',
+                    `Are you sure you want to permanently delete <strong>${count}</strong> selected student record(s)?`,
+                    () => {
+                        studentsDB = studentsDB.filter(s => !dbState.selectedUsns.has(s['USN No']));
+                        dbState.selectedUsns.clear();
+                        saveToStorage();
+                        refreshAllViews();
+                        showToast(`${count} student record(s) deleted.`, 'success');
+                    }
+                );
+            });
+
+            // Student Form
+            document.getElementById('studentForm').addEventListener('submit', handleStudentFormSubmit);
+            document.getElementById('clearFormBtn').addEventListener('click', () => {
+                document.getElementById('studentForm').reset();
+                document.getElementById('studentForm').classList.remove('was-validated');
+            });
+            document.getElementById('cancelEntryBtn').addEventListener('click', () => {
+                resetStudentForm();
+                switchView('database');
+            });
+
+            // Excel Import
+            const dropzone = document.getElementById('excelDropzone');
+            const fileInput = document.getElementById('excelFileInput');
+            dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+            dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('dragover');
+                if (e.dataTransfer.files.length) handleExcelFile(e.dataTransfer.files[0]);
+            });
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length) handleExcelFile(e.target.files[0]);
+            });
+            document.querySelectorAll('input[name="importMode"]').forEach(r => {
+                r.addEventListener('change', () => {
+                    document.getElementById('appendSubOptions').style.display =
+                        document.getElementById('modeAppend').checked ? 'block' : 'none';
+                });
+            });
+            document.getElementById('cancelImportBtn').addEventListener('click', () => {
+                parsedImportRows = [];
+                document.getElementById('importPreviewSection').classList.add('d-none');
+                document.getElementById('excelFileInput').value = '';
+            });
+            document.getElementById('executeImportBtn').addEventListener('click', confirmAndExecuteImport);
+            document.getElementById('downloadTemplateBtn').addEventListener('click', downloadExcelTemplate);
+
+            // Export Buttons
+            document.getElementById('expCompleteExcel').addEventListener('click', () => exportExcel(studentsDB, 'Complete_Student_Database.xlsx'));
+            document.getElementById('expFilteredExcel').addEventListener('click', () => exportExcel(getDashboardFilteredData(), 'Filtered_Student_Records.xlsx'));
+            document.getElementById('expCsv').addEventListener('click', exportCsv);
+            document.getElementById('expSummaryExcel').addEventListener('click', exportSummaryExcel);
+            document.getElementById('expChartsExcel').addEventListener('click', exportChartsMultiSheetExcel);
+
+            // Report Tabs
+            document.querySelectorAll('.report-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.report-tab-btn').forEach(b => {
+                        b.classList.remove('btn-navy');
+                        b.classList.add('btn-outline-navy');
+                    });
+                    btn.classList.remove('btn-outline-navy');
+                    btn.classList.add('btn-navy');
+                    currentReportType = btn.dataset.report;
+                    renderReport(currentReportType);
+                });
+            });
+
+            // Settings & Backup
+            document.getElementById('backupJsonBtn').addEventListener('click', backupDatabaseJson);
+            document.getElementById('restoreJsonInput').addEventListener('change', restoreDatabaseJson);
+            document.getElementById('reloadSampleBtn').addEventListener('click', () => {
+                openConfirmModal(
+                    'Reload Demo Sample Data',
+                    'This will replace your current database with the 50 preloaded Karnataka college student records. Continue?',
+                    () => {
+                        studentsDB = buildDemoData();
+                        dbState.selectedUsns.clear();
+                        saveToStorage();
+                        refreshAllViews();
+                        showToast('Demo sample data loaded successfully.', 'success');
+                    }
+                );
+            });
+            document.getElementById('clearDatabaseBtn').addEventListener('click', () => {
+                openConfirmModal(
+                    'Clear Entire Database',
+                    '<span class="text-danger fw-bold">WARNING:</span> This will permanently erase <strong>all student records</strong> from this browser. Are you absolutely sure?',
+                    () => {
+                        studentsDB = [];
+                        dbState.selectedUsns.clear();
+                        saveToStorage();
+                        refreshAllViews();
+                        showToast('Database cleared.', 'warning');
+                    }
+                );
+            });
+
+            // Confirm Modal OK Button
+            document.getElementById('confirmModalOkBtn').addEventListener('click', () => {
+                const modalEl = document.getElementById('confirmModal');
+                const modal = bootstrap.Modal.getInstance(modalEl);
+                if (modal) modal.hide();
+                if (typeof confirmCallback === 'function') confirmCallback();
+            });
+        }
+
+        function switchView(viewId) {
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+            const target = document.getElementById(`view-${viewId}`);
+            if (target) target.classList.add('active');
+
+            document.querySelectorAll('.nav-link-custom').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.view === viewId);
+            });
+
+            const titles = {
+                'dashboard': 'Interactive Analytics Dashboard',
+                'database': 'Student Database Management',
+                'add-student': 'Add / Edit Student Record',
+                'import': 'Import Excel / CSV Data',
+                'export': 'Export Data & Institutional Reports',
+                'settings': 'Settings & Data Backup'
+            };
+            document.getElementById('pageTitle').textContent = titles[viewId] || 'EduVault MIS';
+
+            // Close mobile sidebar
+            document.getElementById('sidebar').classList.remove('show');
+            document.getElementById('sidebarOverlay').classList.remove('show');
+
+            if (viewId === 'export') renderReport(currentReportType);
+            if (viewId === 'settings') updateSettingsStats();
+            if (viewId === 'dashboard') refreshDashboard();
+            if (viewId === 'database') renderDatabaseTable();
+        }
+
+        function refreshAllViews() {
+            populateSlicerOptions();
+            populateDatalists();
+            refreshDashboard();
+            renderDatabaseTable();
+            updateSettingsStats();
+            renderReport(currentReportType);
+        }
+
+        /* ---------------- SLICERS & FILTERING ---------------- */
+        function populateSlicerOptions() {
+            const map = {
+                'Gender': 'slicerGender',
+                'District': 'slicerDistrict',
+                'Religion': 'slicerReligion',
+                'Category': 'slicerCategory',
+                'Year': 'slicerYear',
+                'Program Name': 'slicerProgram',
+                'Discipline': 'slicerDiscipline'
+            };
+
+            Object.entries(map).forEach(([field, elId]) => {
+                const select = document.getElementById(elId);
+                const currentVal = activeFilters[field] || 'All';
+                const uniqueVals = [...new Set(studentsDB.map(s => (s[field] ?? '').toString().trim()).filter(Boolean))].sort();
+                select.innerHTML = `<option value="All">All</option>` +
+                    uniqueVals.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+                select.value = uniqueVals.includes(currentVal) ? currentVal : 'All';
+                activeFilters[field] = select.value;
+            });
+        }
+
+        function getDashboardFilteredData() {
+            return studentsDB.filter(s => {
+                return Object.entries(activeFilters).every(([field, val]) => {
+                    if (val === 'All') return true;
+                    return (s[field] ?? '').toString().trim() === val;
+                });
+            });
+        }
+
+        function resetAllFilters() {
+            Object.keys(activeFilters).forEach(k => activeFilters[k] = 'All');
+            document.querySelectorAll('.slicer-select').forEach(sel => sel.value = 'All');
+            dbState.currentPage = 1;
+            refreshDashboard();
+            renderDatabaseTable();
+        }
+
+        function renderActiveFilterBadges() {
+            const container = document.getElementById('activeFiltersContainer');
+            const activeEntries = Object.entries(activeFilters).filter(([, v]) => v !== 'All');
+            if (activeEntries.length === 0) {
+                container.innerHTML = `<span class="small text-muted">Active Filters: <em>None (Showing all records)</em></span>`;
+                return;
+            }
+            container.innerHTML = `<span class="small fw-semibold text-muted">Active Filters:</span>` +
+                activeEntries.map(([k, v]) => `
+                    <span class="filter-badge">
+                        <strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}
+                        <span class="remove-filter" data-field="${escapeHtml(k)}" title="Remove filter">&times;</span>
+                    </span>
+                `).join('');
+            container.querySelectorAll('.remove-filter').forEach(el => {
+                el.addEventListener('click', () => {
+                    activeFilters[el.dataset.field] = 'All';
+                    populateSlicerOptions();
+                    refreshDashboard();
+                    renderDatabaseTable();
+                });
+            });
+        }
+
+        function applyChartFilter(field, value) {
+            if (!field || !value) return;
+            activeFilters[field] = activeFilters[field] === value ? 'All' : value;
+            populateSlicerOptions();
+            refreshDashboard();
+            renderDatabaseTable();
+            const statusMsg = activeFilters[field] === 'All'
+                ? `Removed filter on ${field}`
+                : `Filtered by ${field}: ${value}`;
+            showToast(statusMsg, 'info');
+        }
+
+        /* ---------------- DASHBOARD KPIs, INSIGHTS & 10 CHARTS ---------------- */
+        function refreshDashboard() {
+            const data = getDashboardFilteredData();
+            renderActiveFilterBadges();
+
+            // 8 KPI Calculations
+            const total = data.length;
+            const male = data.filter(s => s['Gender'] === 'Male').length;
+            const female = data.filter(s => s['Gender'] === 'Female').length;
+            const districts = new Set(data.map(s => s['District']).filter(Boolean)).size;
+            const programmes = new Set(data.map(s => s['Program Name']).filter(Boolean)).size;
+            const disciplines = new Set(data.map(s => s['Discipline']).filter(Boolean)).size;
+            const categories = new Set(data.map(s => s['Category']).filter(Boolean)).size;
+
+            const allYears = studentsDB.map(s => parseInt(s['Year'], 10)).filter(n => !isNaN(n));
+            const latestYear = allYears.length ? Math.max(...allYears).toString() : '';
+            const currentYearCount = latestYear ? data.filter(s => s['Year'].toString() === latestYear).length : 0;
+
+            document.getElementById('kpiTotal').textContent = total;
+            document.getElementById('kpiMale').textContent = male;
+            document.getElementById('kpiFemale').textContent = female;
+            document.getElementById('kpiDistricts').textContent = districts;
+            document.getElementById('kpiProgrammes').textContent = programmes;
+            document.getElementById('kpiDisciplines').textContent = disciplines;
+            document.getElementById('kpiCurrentYearLabel').textContent = latestYear ? `${latestYear} Batch Students` : 'Current Year Students';
+            document.getElementById('kpiCurrentYear').textContent = currentYearCount;
+            document.getElementById('kpiCategories').textContent = categories;
+
+            // Dynamic Insights
+            const topKey = (arr, field) => {
+                const counts = countBy(arr, field);
+                const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+                return sorted.length ? `${sorted[0][0]} (${sorted[0][1]})` : '-';
+            };
+            document.getElementById('insightTopDistrict').textContent = topKey(data, 'District');
+            document.getElementById('insightTopProgram').textContent = topKey(data, 'Program Name');
+            document.getElementById('insightTopCategory').textContent = topKey(data, 'Category');
+            document.getElementById('insightTopReligion').textContent = topKey(data, 'Religion');
+            if (male === 0 && female === 0) {
+                document.getElementById('insightGenderRatio').textContent = '-';
+            } else if (female === 0) {
+                document.getElementById('insightGenderRatio').textContent = `${male} : 0`;
+            } else {
+                const ratio = (male / female).toFixed(2);
+                document.getElementById('insightGenderRatio').textContent = `${ratio} : 1 (${male}M / ${female}F)`;
+            }
+
+            // Render All 10 Charts
+            renderAllCharts(data);
+        }
+
+        function countBy(data, field) {
+            const counts = {};
+            data.forEach(s => {
+                const k = (s[field] || 'Unspecified').toString().trim();
+                counts[k] = (counts[k] || 0) + 1;
+            });
+            return counts;
+        }
+
+        function toggleNoData(canvasId, hasData) {
+            const canvas = document.getElementById(canvasId);
+            const overlay = canvas.parentElement.querySelector('.no-data-overlay');
+            if (overlay) overlay.style.display = hasData ? 'none' : 'flex';
+        }
+
+        function createOrUpdateChart(id, config, hasData) {
+            toggleNoData(id, hasData);
+            if (charts[id]) charts[id].destroy();
+            const ctx = document.getElementById(id).getContext('2d');
+            charts[id] = new Chart(ctx, config);
+        }
+
+        function renderAllCharts(data) {
+            const hasData = data.length > 0;
+
+            // 1. Gender Distribution – Doughnut
+            const genderCounts = countBy(data, 'Gender');
+            createOrUpdateChart('chartGender', {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(genderCounts),
+                    datasets: [{
+                        data: Object.values(genderCounts),
+                        backgroundColor: ['#0d6efd', '#d63384', '#6f42c1', '#6c757d']
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } },
+                    onClick: (e, el) => {
+                        if (el.length) applyChartFilter('Gender', Object.keys(genderCounts)[el[0].index]);
+                    }
+                }
+            }, hasData);
+
+            // 2. Students by District – Horizontal Bar
+            const distEntries = Object.entries(countBy(data, 'District')).sort((a, b) => b[1] - a[1]);
+            createOrUpdateChart('chartDistrict', {
+                type: 'bar',
+                data: {
+                    labels: distEntries.map(e => e[0]),
+                    datasets: [{ label: 'Students', data: distEntries.map(e => e[1]), backgroundColor: '#1a3f7a', borderRadius: 4 }]
+                },
+                options: {
+                    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { x: { beginAtZero: true, ticks: { precision: 0 } } },
+                    onClick: (e, el) => {
+                        if (el.length) applyChartFilter('District', distEntries[el[0].index][0]);
+                    }
+                }
+            }, hasData);
+
+            // 3. Students by Religion – Doughnut
+            const relCounts = countBy(data, 'Religion');
+            createOrUpdateChart('chartReligion', {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(relCounts),
+                    datasets: [{ data: Object.values(relCounts), backgroundColor: PALETTE }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } },
+                    onClick: (e, el) => {
+                        if (el.length) applyChartFilter('Religion', Object.keys(relCounts)[el[0].index]);
+                    }
+                }
+            }, hasData);
+
+            // 4. Students by Category – Bar
+            const catEntries = Object.entries(countBy(data, 'Category')).sort((a, b) => b[1] - a[1]);
+            createOrUpdateChart('chartCategory', {
+                type: 'bar',
+                data: {
+                    labels: catEntries.map(e => e[0]),
+                    datasets: [{ label: 'Students', data: catEntries.map(e => e[1]), backgroundColor: '#0ca678', borderRadius: 4 }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+                    onClick: (e, el) => {
+                        if (el.length) applyChartFilter('Category', catEntries[el[0].index][0]);
+                    }
+                }
+            }, hasData);
+
+            // 5. Students by Year – Column
+            const yearEntries = Object.entries(countBy(data, 'Year')).sort((a, b) => a[0].localeCompare(b[0]));
+            createOrUpdateChart('chartYear', {
+                type: 'bar',
+                data: {
+                    labels: yearEntries.map(e => e[0]),
+                    datasets: [{ label: 'Students', data: yearEntries.map(e => e[1]), backgroundColor: '#fd7e14', borderRadius: 4 }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+                    onClick: (e, el) => {
+                        if (el.length) applyChartFilter('Year', yearEntries[el[0].index][0]);
+                    }
+                }
+            }, hasData);
+
+            // 6. Programme-wise Student Strength – Horizontal Bar
+            const progEntries = Object.entries(countBy(data, 'Program Name')).sort((a, b) => b[1] - a[1]);
+            createOrUpdateChart('chartProgram', {
+                type: 'bar',
+                data: {
+                    labels: progEntries.map(e => e[0]),
+                    datasets: [{ label: 'Students', data: progEntries.map(e => e[1]), backgroundColor: '#6f42c1', borderRadius: 4 }]
+                },
+                options: {
+                    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { x: { beginAtZero: true, ticks: { precision: 0 } } },
+                    onClick: (e, el) => {
+                        if (el.length) applyChartFilter('Program Name', progEntries[el[0].index][0]);
+                    }
+                }
+            }, hasData);
+
+            // 7. Discipline-wise Student Distribution – Doughnut
+            const discCounts = countBy(data, 'Discipline');
+            createOrUpdateChart('chartDiscipline', {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(discCounts),
+                    datasets: [{ data: Object.values(discCounts), backgroundColor: PALETTE.slice(2).concat(PALETTE) }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'bottom' } },
+                    onClick: (e, el) => {
+                        if (el.length) applyChartFilter('Discipline', Object.keys(discCounts)[el[0].index]);
+                    }
+                }
+            }, hasData);
+
+            // Helper for Stacked Gender Charts
+            const buildStackedGender = (field) => {
+                const labels = Object.keys(countBy(data, field)).sort();
+                const maleArr = labels.map(l => data.filter(s => (s[field] || 'Unspecified') === l && s['Gender'] === 'Male').length);
+                const femaleArr = labels.map(l => data.filter(s => (s[field] || 'Unspecified') === l && s['Gender'] === 'Female').length);
+                const otherArr = labels.map(l => data.filter(s => (s[field] || 'Unspecified') === l && s['Gender'] !== 'Male' && s['Gender'] !== 'Female').length);
+                const datasets = [
+                    { label: 'Male', data: maleArr, backgroundColor: '#1971c2' },
+                    { label: 'Female', data: femaleArr, backgroundColor: '#d63384' }
+                ];
+                if (otherArr.some(v => v > 0)) {
+                    datasets.push({ label: 'Other', data: otherArr, backgroundColor: '#6c757d' });
+                }
+                return { labels, datasets };
+            };
+
+            // 8. Gender-wise Programme Distribution – Stacked Bar
+            const gpData = buildStackedGender('Program Name');
+            createOrUpdateChart('chartGenderProgram', {
+                type: 'bar',
+                data: gpData,
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } },
+                    plugins: { legend: { position: 'top' } },
+                    onClick: (e, el) => {
+                        if (el.length) applyChartFilter('Program Name', gpData.labels[el[0].index]);
+                    }
+                }
+            }, hasData);
+
+            // 9. District-wise Gender Distribution – Stacked Bar
+            const dgData = buildStackedGender('District');
+            createOrUpdateChart('chartDistrictGender', {
+                type: 'bar',
+                data: dgData,
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } },
+                    plugins: { legend: { position: 'top' } },
+                    onClick: (e, el) => {
+                        if (el.length) applyChartFilter('District', dgData.labels[el[0].index]);
+                    }
+                }
+            }, hasData);
+
+            // 10. Category-wise Gender Distribution – Stacked Bar
+            const cgData = buildStackedGender('Category');
+            createOrUpdateChart('chartCategoryGender', {
+                type: 'bar',
+                data: cgData,
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } },
+                    plugins: { legend: { position: 'top' } },
+                    onClick: (e, el) => {
+                        if (el.length) applyChartFilter('Category', cgData.labels[el[0].index]);
+                    }
+                }
+            }, hasData);
+        }
+
+        /* ---------------- STUDENT DATABASE TABLE ---------------- */
+        function getTableFilteredData() {
+            const gSearch = document.getElementById('dbGlobalSearch').value.trim().toLowerCase();
+            const uSearch = document.getElementById('dbUsnSearch').value.trim().toLowerCase();
+            const nSearch = document.getElementById('dbNameSearch').value.trim().toLowerCase();
+
+            const hasSlicer = Object.values(activeFilters).some(v => v !== 'All');
+            document.getElementById('dbSlicerNotice').classList.toggle('d-none', !hasSlicer);
+
+            let list = getDashboardFilteredData().filter(s => {
+                if (uSearch && !String(s['USN No']).toLowerCase().includes(uSearch)) return false;
+                if (nSearch && !String(s['STUDENT NAME']).toLowerCase().includes(nSearch)) return false;
+                if (gSearch) {
+                    const combined = EXACT_COLUMNS.map(c => String(s[c] ?? '')).join(' ').toLowerCase();
+                    if (!combined.includes(gSearch)) return false;
+                }
+                return true;
+            });
+
+            // Sort
+            list.sort((a, b) => {
+                let va = a[dbState.sortField] ?? '';
+                let vb = b[dbState.sortField] ?? '';
+                if (dbState.sortField === 'SL No.' || dbState.sortField === 'Year') {
+                    va = Number(va) || 0;
+                    vb = Number(vb) || 0;
+                    return dbState.sortDir === 'asc' ? va - vb : vb - va;
+                }
+                return dbState.sortDir === 'asc'
+                    ? String(va).localeCompare(String(vb))
+                    : String(vb).localeCompare(String(va));
+            });
+
+            return list;
+        }
+
+        function renderDatabaseTable() {
+            const filtered = getTableFilteredData();
+            const total = filtered.length;
+            const totalPages = Math.max(1, Math.ceil(total / dbState.pageSize));
+            if (dbState.currentPage > totalPages) dbState.currentPage = totalPages;
+
+            const start = (dbState.currentPage - 1) * dbState.pageSize;
+            const pageData = filtered.slice(start, start + dbState.pageSize);
+
+            document.getElementById('dbTotalInfo').textContent = `Showing ${pageData.length ? start + 1 : 0}–${Math.min(start + dbState.pageSize, total)} of ${total} matching record(s) (Total DB: ${studentsDB.length})`;
+            document.getElementById('paginationInfo').textContent = `Page ${dbState.currentPage} of ${totalPages}`;
+
+            // Sort icons
+            document.querySelectorAll('#studentTable thead th.sortable').forEach(th => {
+                const icon = th.querySelector('i');
+                if (th.dataset.sort === dbState.sortField) {
+                    icon.className = dbState.sortDir === 'asc' ? 'fa-solid fa-sort-up ms-1' : 'fa-solid fa-sort-down ms-1';
+                } else {
+                    icon.className = 'fa-solid fa-sort ms-1 opacity-50';
+                }
+            });
+
+            const tbody = document.getElementById('studentTableBody');
+            if (pageData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="12" class="text-center py-5 text-muted"><i class="fa-solid fa-folder-open fs-2 mb-2 d-block"></i>No student records found matching your criteria.</td></tr>`;
+                document.getElementById('selectAllCheckbox').checked = false;
+                updateBulkDeleteUI();
+                renderPagination(totalPages);
+                return;
+            }
+
+            tbody.innerHTML = pageData.map(s => {
+                const checked = dbState.selectedUsns.has(s['USN No']) ? 'checked' : '';
+                const genderBadge = s['Gender'] === 'Male'
+                    ? '<span class="badge bg-primary-subtle text-primary">Male</span>'
+                    : (s['Gender'] === 'Female'
+                        ? '<span class="badge bg-danger-subtle text-danger">Female</span>'
+                        : `<span class="badge bg-secondary-subtle text-secondary">${escapeHtml(s['Gender'])}</span>`);
+                return `
+                    <tr>
+                        <td class="no-print text-center">
+                            <input class="form-check-input row-select-cb" type="checkbox" data-usn="${escapeHtml(s['USN No'])}" ${checked}>
+                        </td>
+                        <td>${s['SL No.']}</td>
+                        <td class="fw-semibold text-primary">${escapeHtml(s['USN No'])}</td>
+                        <td class="fw-medium">${escapeHtml(s['STUDENT NAME'])}</td>
+                        <td>${genderBadge}</td>
+                        <td>${escapeHtml(s['District'])}</td>
+                        <td>${escapeHtml(s['Religion'])}</td>
+                        <td><span class="badge bg-light text-dark border">${escapeHtml(s['Category'])}</span></td>
+                        <td>${escapeHtml(s['Year'])}</td>
+                        <td>${escapeHtml(s['Program Name'])}</td>
+                        <td>${escapeHtml(s['Discipline'])}</td>
+                        <td class="no-print text-center">
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-info py-0 px-2 btn-view" data-usn="${escapeHtml(s['USN No'])}" title="View Profile"><i class="fa-solid fa-eye"></i></button>
+                                <button class="btn btn-outline-primary py-0 px-2 btn-edit" data-usn="${escapeHtml(s['USN No'])}" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                                <button class="btn btn-outline-danger py-0 px-2 btn-delete" data-usn="${escapeHtml(s['USN No'])}" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Bind Row Actions
+            tbody.querySelectorAll('.row-select-cb').forEach(cb => {
+                cb.addEventListener('change', () => {
+                    if (cb.checked) dbState.selectedUsns.add(cb.dataset.usn);
+                    else dbState.selectedUsns.delete(cb.dataset.usn);
+                    updateBulkDeleteUI();
+                });
+            });
+            tbody.querySelectorAll('.btn-view').forEach(b => b.addEventListener('click', () => viewStudentProfile(b.dataset.usn)));
+            tbody.querySelectorAll('.btn-edit').forEach(b => b.addEventListener('click', () => loadStudentForEdit(b.dataset.usn)));
+            tbody.querySelectorAll('.btn-delete').forEach(b => b.addEventListener('click', () => confirmDeleteStudent(b.dataset.usn)));
+
+            const allVisibleChecked = pageData.length > 0 && pageData.every(s => dbState.selectedUsns.has(s['USN No']));
+            document.getElementById('selectAllCheckbox').checked = allVisibleChecked;
+            updateBulkDeleteUI();
+            renderPagination(totalPages);
+        }
+
+        function updateBulkDeleteUI() {
+            const count = dbState.selectedUsns.size;
+            document.getElementById('selectedCount').textContent = count;
+            document.getElementById('bulkDeleteBtn').classList.toggle('d-none', count === 0);
+        }
+
+        function renderPagination(totalPages) {
+            const ul = document.getElementById('paginationControls');
+            let html = `<li class="page-item ${dbState.currentPage === 1 ? 'disabled' : ''}">
+                <a class="page-link" href="#" data-page="${dbState.currentPage - 1}">Prev</a></li>`;
+
+            const startP = Math.max(1, dbState.currentPage - 2);
+            const endP = Math.min(totalPages, dbState.currentPage + 2);
+            for (let p = startP; p <= endP; p++) {
+                html += `<li class="page-item ${p === dbState.currentPage ? 'active' : ''}">
+                    <a class="page-link" href="#" data-page="${p}">${p}</a></li>`;
+            }
+
+            html += `<li class="page-item ${dbState.currentPage === totalPages ? 'disabled' : ''}">
+                <a class="page-link" href="#" data-page="${dbState.currentPage + 1}">Next</a></li>`;
+
+            ul.innerHTML = html;
+            ul.querySelectorAll('a.page-link').forEach(a => {
+                a.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const p = parseInt(a.dataset.page, 10);
+                    if (p >= 1 && p <= totalPages) {
+                        dbState.currentPage = p;
+                        renderDatabaseTable();
+                    }
+                });
+            });
+        }
+
+        /* ---------------- PROFILE, ADD, EDIT, DELETE ---------------- */
+        function viewStudentProfile(usn) {
+            const s = studentsDB.find(x => x['USN No'] === usn);
+            if (!s) return;
+            document.getElementById('profileModalBody').innerHTML = `
+                <div class="text-center mb-3">
+                    <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mb-2" style="width:64px;height:64px;font-size:1.75rem;">
+                        <i class="fa-solid fa-user-graduate"></i>
+                    </div>
+                    <h5 class="fw-bold mb-0">${escapeHtml(s['STUDENT NAME'])}</h5>
+                    <span class="badge bg-primary mt-1">${escapeHtml(s['USN No'])}</span>
+                </div>
+                <table class="table table-sm table-bordered mb-0">
+                    ${EXACT_COLUMNS.map(col => `
+                        <tr>
+                            <th class="bg-light text-muted" style="width:40%;">${col}</th>
+                            <td class="fw-medium">${escapeHtml(s[col])}</td>
+                        </tr>
+                    `).join('')}
+                </table>
+            `;
+            document.getElementById('profileEditBtn').onclick = () => {
+                bootstrap.Modal.getInstance(document.getElementById('profileModal')).hide();
+                loadStudentForEdit(usn);
+            };
+            new bootstrap.Modal(document.getElementById('profileModal')).show();
+        }
+
+        function confirmDeleteStudent(usn) {
+            const s = studentsDB.find(x => x['USN No'] === usn);
+            if (!s) return;
+            openConfirmModal(
+                'Delete Student Record',
+                `Are you sure you want to delete <strong>${escapeHtml(s['STUDENT NAME'])}</strong> (<code>${escapeHtml(usn)}</code>)?`,
+                () => {
+                    studentsDB = studentsDB.filter(x => x['USN No'] !== usn);
+                    dbState.selectedUsns.delete(usn);
+                    saveToStorage();
+                    refreshAllViews();
+                    showToast(`Student ${usn} deleted.`, 'success');
+                }
+            );
+        }
+
+        function populateDatalists() {
+            const defaults = {
+                districtOptions: ['Bengaluru Urban', 'Mysuru', 'Dakshina Kannada', 'Belagavi', 'Dharwad', 'Tumakuru', 'Shivamogga', 'Mandya', 'Udupi', 'Hassan', 'Kalaburagi', 'Ballari'],
+                religionOptions: ['Hindu', 'Muslim', 'Christian', 'Jain', 'Sikh', 'Buddhist', 'Other'],
+                categoryOptions: ['GM', '1G', '2A', '2B', '3A', '3B', 'SC', 'ST'],
+                yearOptions: ['2023', '2024', '2025', '2026', '2027'],
+                programOptions: ['B.E.', 'B.Tech', 'BCA', 'B.Com', 'B.Sc', 'BBA', 'MBA', 'MCA', 'M.Sc', 'M.Tech'],
+                disciplineOptions: ['Computer Science', 'Electronics', 'AI & Data Science', 'Mechanical', 'Civil', 'Commerce', 'Physics', 'Management', 'Mathematics']
+            };
+            const fieldMap = {
+                districtOptions: 'District', religionOptions: 'Religion', categoryOptions: 'Category',
+                yearOptions: 'Year', programOptions: 'Program Name', disciplineOptions: 'Discipline'
+            };
+            Object.entries(defaults).forEach(([id, arr]) => {
+                const dbVals = studentsDB.map(s => (s[fieldMap[id]] || '').toString().trim()).filter(Boolean);
+                const merged = [...new Set([...arr, ...dbVals])].sort();
+                document.getElementById(id).innerHTML = merged.map(v => `<option value="${escapeHtml(v)}">`).join('');
+            });
+        }
+
+        function loadStudentForEdit(usn) {
+            const s = studentsDB.find(x => x['USN No'] === usn);
+            if (!s) return;
+            document.getElementById('editingOriginalUsn').value = s['USN No'];
+            document.getElementById('inputUsn').value = s['USN No'];
+            document.getElementById('inputName').value = s['STUDENT NAME'];
+            document.getElementById('inputGender').value = s['Gender'];
+            document.getElementById('inputDistrict').value = s['District'];
+            document.getElementById('inputReligion').value = s['Religion'];
+            document.getElementById('inputCategory').value = s['Category'];
+            document.getElementById('inputYear').value = s['Year'];
+            document.getElementById('inputProgram').value = s['Program Name'];
+            document.getElementById('inputDiscipline').value = s['Discipline'];
+
+            document.getElementById('studentFormTitle').innerHTML = `<i class="fa-solid fa-user-pen me-2 text-primary"></i>Edit Student Record (${escapeHtml(usn)})`;
+            document.getElementById('editModeBadge').classList.remove('d-none');
+            document.getElementById('saveStudentBtn').innerHTML = `<i class="fa-solid fa-floppy-disk me-1"></i> Update Student`;
+            switchView('add-student');
+        }
+
+        function resetStudentForm() {
+            const form = document.getElementById('studentForm');
+            form.reset();
+            form.classList.remove('was-validated');
+            document.getElementById('editingOriginalUsn').value = '';
+            document.getElementById('studentFormTitle').innerHTML = `<i class="fa-solid fa-user-plus me-2 text-primary"></i>Add New Student Record`;
+            document.getElementById('editModeBadge').classList.add('d-none');
+            document.getElementById('saveStudentBtn').innerHTML = `<i class="fa-solid fa-floppy-disk me-1"></i> Save Student`;
+        }
+
+        function handleStudentFormSubmit(e) {
+            e.preventDefault();
+            const form = e.target;
+            if (!form.checkValidity()) {
+                form.classList.add('was-validated');
+                showToast('Please fill in all required fields correctly.', 'danger');
+                return;
+            }
+
+            const origUsn = document.getElementById('editingOriginalUsn').value.trim();
+            const usn = document.getElementById('inputUsn').value.trim().toUpperCase();
+            const record = {
+                'SL No.': 0,
+                'USN No': usn,
+                'STUDENT NAME': document.getElementById('inputName').value.trim(),
+                'Gender': document.getElementById('inputGender').value.trim(),
+                'District': document.getElementById('inputDistrict').value.trim(),
+                'Religion': document.getElementById('inputReligion').value.trim(),
+                'Category': document.getElementById('inputCategory').value.trim(),
+                'Year': document.getElementById('inputYear').value.trim(),
+                'Program Name': document.getElementById('inputProgram').value.trim(),
+                'Discipline': document.getElementById('inputDiscipline').value.trim()
+            };
+
+            // Case-insensitive duplicate USN check
+            const dup = studentsDB.find(s =>
+                s['USN No'].toUpperCase() === usn &&
+                (!origUsn || s['USN No'].toUpperCase() !== origUsn.toUpperCase())
+            );
+            if (dup) {
+                showToast(`Duplicate USN detected! "${usn}" already belongs to ${dup['STUDENT NAME']}.`, 'danger');
+                document.getElementById('inputUsn').focus();
+                return;
+            }
+
+            if (origUsn) {
+                const idx = studentsDB.findIndex(s => s['USN No'] === origUsn);
+                if (idx !== -1) studentsDB[idx] = record;
+                showToast(`Student "${record['STUDENT NAME']}" updated successfully.`, 'success');
+            } else {
+                studentsDB.push(record);
+                showToast(`Student "${record['STUDENT NAME']}" added to database.`, 'success');
+            }
+
+            saveToStorage();
+            resetStudentForm();
+            refreshAllViews();
+            switchView('database');
+        }
+
+        /* ---------------- EXCEL IMPORT (SHEETJS) ---------------- */
+        function matchHeaderKey(header) {
+            const norm = String(header).toLowerCase().replace(/[^a-z0-9]/g, '');
+            if (norm.includes('slno') || norm === 'sl' || norm === 'serial') return 'SL No.';
+            if (norm.includes('usn') || norm.includes('regno')) return 'USN No';
+            if (norm.includes('studentname') || norm === 'name') return 'STUDENT NAME';
+            if (norm.includes('gender') || norm === 'sex') return 'Gender';
+            if (norm.includes('district')) return 'District';
+            if (norm.includes('religion')) return 'Religion';
+            if (norm.includes('category') || norm.includes('caste')) return 'Category';
+            if (norm.includes('year') || norm.includes('batch')) return 'Year';
+            if (norm.includes('program')) return 'Program Name';
+            if (norm.includes('discipline') || norm.includes('branch') || norm.includes('department')) return 'Discipline';
+            return null;
+        }
+
+        function handleExcelFile(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const wb = XLSX.read(data, { type: 'array' });
+                    const sheet = wb.Sheets[wb.SheetNames[0]];
+                    const rawRows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+
+                    if (!rawRows.length) {
+                        showToast('The uploaded file is empty.', 'warning');
+                        return;
+                    }
+
+                    const existingUsns = new Set(studentsDB.map(s => s['USN No'].toUpperCase()));
+                    const fileUsns = new Set();
+
+                    parsedImportRows = rawRows.map((row, idx) => {
+                        const mapped = {
+                            'SL No.': 0, 'USN No': '', 'STUDENT NAME': '', 'Gender': '',
+                            'District': '', 'Religion': '', 'Category': '', 'Year': '',
+                            'Program Name': '', 'Discipline': ''
+                        };
+                        Object.entries(row).forEach(([k, v]) => {
+                            const target = matchHeaderKey(k);
+                            if (target && target !== 'SL No.') mapped[target] = String(v ?? '').trim();
+                        });
+                        mapped['USN No'] = mapped['USN No'].toUpperCase();
+
+                        const missing = !mapped['USN No'] || !mapped['STUDENT NAME'];
+                        const dupInFile = mapped['USN No'] && fileUsns.has(mapped['USN No']);
+                        const dupInDb = mapped['USN No'] && existingUsns.has(mapped['USN No']);
+                        if (mapped['USN No']) fileUsns.add(mapped['USN No']);
+
+                        let status = 'valid';
+                        let statusText = 'Valid';
+                        if (missing) { status = 'invalid'; statusText = 'Missing USN/Name'; }
+                        else if (dupInFile) { status = 'dup-file'; statusText = 'Dup in File'; }
+                        else if (dupInDb) { status = 'dup-db'; statusText = 'Exists in DB'; }
+
+                        return { rowNum: idx + 2, status, statusText, record: mapped };
+                    });
+
+                    renderImportPreview();
+                } catch (err) {
+                    console.error(err);
+                    showToast('Failed to parse file. Please ensure it is a valid Excel/CSV file.', 'danger');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function renderImportPreview() {
+            const total = parsedImportRows.length;
+            const valid = parsedImportRows.filter(r => r.status === 'valid').length;
+            const invalid = parsedImportRows.filter(r => r.status === 'invalid').length;
+            const dups = parsedImportRows.filter(r => r.status === 'dup-file' || r.status === 'dup-db').length;
+
+            document.getElementById('impTotalCount').textContent = total;
+            document.getElementById('impValidCount').textContent = valid;
+            document.getElementById('impInvalidCount').textContent = invalid;
+            document.getElementById('impDuplicateCount').textContent = dups;
+
+            const tbody = document.getElementById('importPreviewBody');
+            tbody.innerHTML = parsedImportRows.slice(0, 100).map(r => {
+                const rowClass = r.status === 'invalid' ? 'table-danger' : (r.status.startsWith('dup') ? 'table-warning' : '');
+                const m = r.record;
+                return `
+                    <tr class="${rowClass}">
+                        <td>${r.rowNum}</td>
+                        <td><span class="badge ${r.status === 'valid' ? 'bg-success' : (r.status === 'invalid' ? 'bg-danger' : 'bg-warning text-dark')}">${r.statusText}</span></td>
+                        <td>${escapeHtml(m['USN No'])}</td>
+                        <td>${escapeHtml(m['STUDENT NAME'])}</td>
+                        <td>${escapeHtml(m['Gender'])}</td>
+                        <td>${escapeHtml(m['District'])}</td>
+                        <td>${escapeHtml(m['Religion'])}</td>
+                        <td>${escapeHtml(m['Category'])}</td>
+                        <td>${escapeHtml(m['Year'])}</td>
+                        <td>${escapeHtml(m['Program Name'])}</td>
+                        <td>${escapeHtml(m['Discipline'])}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('importPreviewSection').classList.remove('d-none');
+            document.getElementById('importResultAlert').classList.add('d-none');
+        }
+
+        function confirmAndExecuteImport() {
+            if (!parsedImportRows.length) return;
+            const mode = document.querySelector('input[name="importMode"]:checked').value;
+            const dupAction = document.querySelector('input[name="dupHandling"]:checked').value;
+
+            const msg = mode === 'replace'
+                ? 'You selected <strong>Replace Existing Database</strong>. All current records will be removed and replaced with valid uploaded rows. Continue?'
+                : `You selected <strong>Append / Update Database</strong> (${dupAction === 'update' ? 'Update existing USNs' : 'Skip duplicate USNs'}). Continue?`;
+
+            openConfirmModal('Confirm Excel Import', msg, () => {
+                let added = 0, updated = 0, skipped = 0, rejected = 0;
+
+                if (mode === 'replace') {
+                    const newDB = [];
+                    const seen = new Set();
+                    parsedImportRows.forEach(r => {
+                        if (r.status === 'invalid' || !r.record['USN No'] || seen.has(r.record['USN No'])) {
+                            rejected++;
+                            return;
+                        }
+                        seen.add(r.record['USN No']);
+                        newDB.push(r.record);
+                        added++;
+                    });
+                    studentsDB = newDB;
+                } else {
+                    parsedImportRows.forEach(r => {
+                        if (r.status === 'invalid') { rejected++; return; }
+                        if (r.status === 'dup-file') { skipped++; return; }
+                        const idx = studentsDB.findIndex(s => s['USN No'].toUpperCase() === r.record['USN No']);
+                        if (idx !== -1) {
+                            if (dupAction === 'update') {
+                                studentsDB[idx] = { ...r.record };
+                                updated++;
+                            } else {
+                                skipped++;
+                            }
+                        } else {
+                            studentsDB.push({ ...r.record });
+                            added++;
+                        }
+                    });
+                }
+
+                saveToStorage();
+                refreshAllViews();
+
+                const resBox = document.getElementById('importResultAlert');
+                resBox.innerHTML = `
+                    <strong><i class="fa-solid fa-circle-check me-1"></i> Import Complete!</strong>
+                    Added: <strong>${added}</strong> | Updated: <strong>${updated}</strong> |
+                    Skipped: <strong>${skipped}</strong> | Rejected (Invalid): <strong>${rejected}</strong>
+                `;
+                resBox.classList.remove('d-none');
+                document.getElementById('importPreviewSection').classList.add('d-none');
+                parsedImportRows = [];
+                document.getElementById('excelFileInput').value = '';
+                showToast('Excel import finished successfully.', 'success');
+            });
+        }
+
+        function downloadExcelTemplate() {
+            const sample = [{
+                'SL No.': 1, 'USN No': '1RV26CS999', 'STUDENT NAME': 'Sample Student',
+                'Gender': 'Male', 'District': 'Bengaluru Urban', 'Religion': 'Hindu',
+                'Category': 'GM', 'Year': '2026', 'Program Name': 'B.E.', 'Discipline': 'Computer Science'
+            }];
+            exportExcel(sample, 'Student_Import_Template.xlsx');
+        }
+
+        /* ---------------- EXPORT & REPORTS ---------------- */
+        function exportExcel(rows, filename) {
+            if (!rows.length) {
+                showToast('No data available to export.', 'warning');
+                return;
+            }
+            const formatted = rows.map((s, i) => ({
+                'SL No.': i + 1,
+                'USN No': s['USN No'],
+                'STUDENT NAME': s['STUDENT NAME'],
+                'Gender': s['Gender'],
+                'District': s['District'],
+                'Religion': s['Religion'],
+                'Category': s['Category'],
+                'Year': s['Year'],
+                'Program Name': s['Program Name'],
+                'Discipline': s['Discipline']
+            }));
+            const ws = XLSX.utils.json_to_sheet(formatted, { header: EXACT_COLUMNS });
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Students');
+            XLSX.writeFile(wb, filename);
+            showToast(`Downloaded ${filename}`, 'success');
+        }
+
+        function exportCsv() {
+            if (!studentsDB.length) {
+                showToast('No data available to export.', 'warning');
+                return;
+            }
+            const ws = XLSX.utils.json_to_sheet(studentsDB, { header: EXACT_COLUMNS });
+            const csv = XLSX.utils.sheet_to_csv(ws);
+            downloadBlob(csv, 'Student_Database.csv', 'text/csv;charset=utf-8;');
+            showToast('Downloaded Student_Database.csv', 'success');
+        }
+
+        function exportSummaryExcel() {
+            const data = getDashboardFilteredData();
+            const summary = [
+                { Metric: 'Total Students', Value: data.length },
+                { Metric: 'Male Students', Value: data.filter(s => s['Gender'] === 'Male').length },
+                { Metric: 'Female Students', Value: data.filter(s => s['Gender'] === 'Female').length },
+                { Metric: 'Districts Represented', Value: new Set(data.map(s => s['District']).filter(Boolean)).size },
+                { Metric: 'Programmes Represented', Value: new Set(data.map(s => s['Program Name']).filter(Boolean)).size },
+                { Metric: 'Disciplines Represented', Value: new Set(data.map(s => s['Discipline']).filter(Boolean)).size },
+                { Metric: 'Categories Represented', Value: new Set(data.map(s => s['Category']).filter(Boolean)).size },
+                { Metric: 'Top District', Value: document.getElementById('insightTopDistrict').textContent },
+                { Metric: 'Top Programme', Value: document.getElementById('insightTopProgram').textContent },
+                { Metric: 'Male : Female Ratio', Value: document.getElementById('insightGenderRatio').textContent },
+                { Metric: 'Most Represented Category', Value: document.getElementById('insightTopCategory').textContent },
+                { Metric: 'Most Represented Religion', Value: document.getElementById('insightTopReligion').textContent }
+            ];
+            const ws = XLSX.utils.json_to_sheet(summary);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Dashboard_Summary');
+            XLSX.writeFile(wb, 'Dashboard_Summary_Report.xlsx');
+            showToast('Downloaded Dashboard_Summary_Report.xlsx', 'success');
+        }
+
+        function exportChartsMultiSheetExcel() {
+            const wb = XLSX.utils.book_new();
+            const fields = ['District', 'Program Name', 'Discipline', 'Category', 'Religion', 'Gender', 'Year'];
+            fields.forEach(field => {
+                const counts = countBy(getDashboardFilteredData(), field);
+                const rows = Object.entries(counts)
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([k, v]) => ({ [field]: k, 'Student Count': v }));
+                const ws = XLSX.utils.json_to_sheet(rows.length ? rows : [{ [field]: 'No Data', 'Student Count': 0 }]);
+                XLSX.utils.book_append_sheet(wb, ws, field.replace(/[^a-zA-Z0-9 ]/g, '').slice(0, 30));
+            });
+            XLSX.writeFile(wb, 'Chart_Data_MultiSheet.xlsx');
+            showToast('Downloaded Chart_Data_MultiSheet.xlsx', 'success');
+        }
+
+        function renderReport(type) {
+            const container = document.getElementById('reportOutputArea');
+            const makeCountTable = (field, title) => {
+                const counts = countBy(studentsDB, field);
+                const total = studentsDB.length || 1;
+                const rows = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+                return `
+                    <h6 class="fw-bold mb-3">${title} (Total: ${studentsDB.length})</h6>
+                    <table class="table table-sm table-bordered table-striped mb-0">
+                        <thead class="table-dark"><tr><th>#</th><th>${field}</th><th>Student Count</th><th>Percentage</th></tr></thead>
+                        <tbody>
+                            ${rows.map(([k, v], i) => `
+                                <tr><td>${i + 1}</td><td>${escapeHtml(k)}</td><td>${v}</td><td>${((v / total) * 100).toFixed(1)}%</td></tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+            };
+
+            if (type === 'district') container.innerHTML = makeCountTable('District', 'District-wise Enrolment Report');
+            else if (type === 'program') container.innerHTML = makeCountTable('Program Name', 'Programme-wise Enrolment Report');
+            else if (type === 'gender') container.innerHTML = makeCountTable('Gender', 'Gender-wise Enrolment Report');
+            else if (type === 'category') container.innerHTML = makeCountTable('Category', 'Category-wise Enrolment Report');
+            else if (type === 'missing') {
+                const missingRows = studentsDB.filter(s =>
+                    EXACT_COLUMNS.some(col => col !== 'SL No.' && !String(s[col] ?? '').trim())
+                );
+                if (!missingRows.length) {
+                    container.innerHTML = `<div class="text-success fw-semibold"><i class="fa-solid fa-circle-check me-2"></i>All ${studentsDB.length} student records are complete with zero missing values.</div>`;
+                } else {
+                    container.innerHTML = `
+                        <h6 class="fw-bold text-danger mb-3">Missing Data Report (${missingRows.length} incomplete records)</h6>
+                        <table class="table table-sm table-bordered mb-0">
+                            <thead class="table-dark"><tr><th>USN No</th><th>STUDENT NAME</th><th>Missing Fields</th></tr></thead>
+                            <tbody>
+                                ${missingRows.map(s => {
+                                    const miss = EXACT_COLUMNS.filter(c => c !== 'SL No.' && !String(s[c] ?? '').trim());
+                                    return `<tr><td>${escapeHtml(s['USN No'])}</td><td>${escapeHtml(s['STUDENT NAME'])}</td><td class="text-danger">${miss.join(', ')}</td></tr>`;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    `;
+                }
+            } else if (type === 'duplicates') {
+                const counts = {};
+                studentsDB.forEach(s => {
+                    const u = s['USN No'].toUpperCase();
+                    counts[u] = (counts[u] || 0) + 1;
+                });
+                const dups = Object.entries(counts).filter(([, c]) => c > 1);
+                if (!dups.length) {
+                    container.innerHTML = `<div class="text-success fw-semibold"><i class="fa-solid fa-shield-halved me-2"></i>Duplicate USN Check Passed: All ${studentsDB.length} USN numbers are unique.</div>`;
+                } else {
+                    container.innerHTML = `<div class="text-danger fw-bold">Duplicate USNs found: ${dups.map(d => `${d[0]} (${d[1]}x)`).join(', ')}</div>`;
+                }
+            }
+        }
+
+        /* ---------------- SETTINGS, BACKUP & RESTORE ---------------- */
+        function updateSettingsStats() {
+            document.getElementById('statTotalRecords').textContent = studentsDB.length;
+            document.getElementById('statDistricts').textContent = new Set(studentsDB.map(s => s['District']).filter(Boolean)).size;
+            document.getElementById('statProgrammes').textContent = new Set(studentsDB.map(s => s['Program Name']).filter(Boolean)).size;
+            const bytes = new Blob([localStorage.getItem(STORAGE_KEY) || '']).size;
+            document.getElementById('statStorageSize').textContent = `${(bytes / 1024).toFixed(2)} KB`;
+        }
+
+        function backupDatabaseJson() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                recordCount: studentsDB.length,
+                records: studentsDB
+            };
+            downloadBlob(JSON.stringify(payload, null, 2), `EduVault_Backup_${new Date().toISOString().slice(0, 10)}.json`, 'application/json');
+            showToast('JSON backup downloaded successfully.', 'success');
+        }
+
+        function restoreDatabaseJson(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    const records = Array.isArray(parsed) ? parsed : parsed.records;
+                    if (!Array.isArray(records)) throw new Error('Invalid JSON structure');
+                    openConfirmModal(
+                        'Restore Database from Backup',
+                        `Restore <strong>${records.length}</strong> student records? This will replace your current database.`,
+                        () => {
+                            studentsDB = records;
+                            dbState.selectedUsns.clear();
+                            saveToStorage();
+                            refreshAllViews();
+                            showToast(`Restored ${records.length} student records.`, 'success');
+                        }
+                    );
+                } catch (err) {
+                    showToast('Invalid JSON backup file.', 'danger');
+                }
+                e.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        /* ---------------- UTILITIES ---------------- */
+        function downloadBlob(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function openConfirmModal(title, htmlBody, onConfirm) {
+            document.getElementById('confirmModalTitle').textContent = title;
+            document.getElementById('confirmModalBody').innerHTML = htmlBody;
+            confirmCallback = onConfirm;
+            new bootstrap.Modal(document.getElementById('confirmModal')).show();
+        }
+
+        function showToast(message, type = 'primary') {
+            const id = 'toast_' + Date.now();
+            const bgClass = {
+                success: 'text-bg-success',
+                danger: 'text-bg-danger',
+                warning: 'text-bg-warning',
+                info: 'text-bg-info',
+                primary: 'text-bg-primary'
+            }[type] || 'text-bg-primary';
+
+            const html = `
+                <div id="${id}" class="toast align-items-center ${bgClass} border-0 shadow" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div class="d-flex">
+                        <div class="toast-body">${escapeHtml(message)}</div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('toastContainer').insertAdjacentHTML('beforeend', html);
+            const el = document.getElementById(id);
+            const toast = new bootstrap.Toast(el, { delay: 3200 });
+            toast.show();
+            el.addEventListener('hidden.bs.toast', () => el.remove());
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
